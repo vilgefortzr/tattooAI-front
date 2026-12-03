@@ -1,0 +1,122 @@
+.styles {
+  padding-block: 3rem;
+  background: var(--film);
+  color: var(--ink);
+}
+
+.styles .status-panel {
+  background: var(--ink);
+  color: var(--text);
+}
+
+.style-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-block-start: 3px solid var(--ink);
+}
+
+.style-row {
+  border-block-end: 1px dashed var(--ink);
+}
+
+.style-row--loading {
+  padding: 1.5rem 0;
+}
+
+.style-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: center;
+  min-block-size: 56px;
+  padding: 1rem 0.25rem;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 160ms ease-out, color 160ms ease-out, padding-inline 240ms var(--ease-out);
+}
+
+.style-name {
+  font: 800 2rem/1 var(--font-display);
+  text-transform: uppercase;
+}
+
+.style-description {
+  grid-column: 1;
+  color: var(--ink);
+  font-size: 1rem;
+  max-inline-size: 52ch;
+}
+
+.style-arrow {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--ink);
+  transition: translate 240ms var(--ease-out);
+}
+
+.style-link:is(:focus-visible, :active) {
+  background: var(--ink);
+  color: var(--text);
+}
+
+.style-link:is(:focus-visible, :active) .style-description {
+  color: var(--steel);
+}
+
+.style-link:is(:focus-visible, :active) .style-arrow {
+  color: var(--film);
+}
+
+@media (hover: hover) {
+  .style-link:hover {
+    background: var(--ink);
+    color: var(--text);
+  }
+
+  .style-link:hover .style-description {
+    color: var(--steel);
+  }
+
+  .style-link:hover .style-arrow {
+    color: var(--film);
+    translate: 0.25rem 0;
+  }
+}
+
+.style-link:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.style-link:focus-visible .style-arrow {
+  translate: 0.25rem 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .style-link:focus-visible {
+    padding-inline: 0.75rem 0.5rem;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .style-link:hover {
+    padding-inline: 0.75rem 0.5rem;
+  }
+}
+
+@media (min-width: 60em) {
+  .styles {
+    padding: 4.5rem var(--gutter);
+  }
+
+  .style-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 3rem;
+  }
+
+  .style-name {
+    font-size: 2.5rem;
+  }
+}

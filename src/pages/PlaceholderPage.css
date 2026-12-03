@@ -1,0 +1,23 @@
+.placeholder-page {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  inline-size: min(100%, var(--page-max));
+  min-block-size: 50svh;
+  margin-inline: auto;
+  padding: 3rem var(--gutter);
+  align-content: center;
+}
+
+.placeholder-page h1 {
+  margin: 0;
+  font: 800 clamp(2.75rem, 10vw, 5rem)/0.95 var(--font-display);
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.placeholder-page p {
+  margin: 0;
+  color: var(--steel);
+  max-inline-size: 48ch;
+}

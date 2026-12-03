@@ -1,0 +1,25 @@
+.pouch {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--film);
+  background: var(--film-tint);
+}
+
+.pouch--draft {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: transparent;
+}
+
+.pouch-seal {
+  display: block;
+  flex: none;
+  block-size: 0.5rem;
+  background: var(--perforation);
+  opacity: 0.4;
+}
+
+.pouch--draft .pouch-seal {
+  opacity: 0.25;
+}

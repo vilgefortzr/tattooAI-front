@@ -51,3 +51,9 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+
+.claude
+.impeccable
+DESIGN.md
+PRODUCT.md

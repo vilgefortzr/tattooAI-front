@@ -1,0 +1,223 @@
+.hero-inner {
+  display: grid;
+  align-content: end;
+  gap: 2rem;
+  inline-size: min(100%, var(--page-max));
+  margin-inline: auto;
+  padding: 2.5rem var(--gutter);
+}
+
+.hero-title {
+  margin: 0;
+  font: 800 clamp(2.25rem, 8.5vw, 5.75rem)/1.02 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: var(--steel);
+}
+
+.hero-title-line {
+  display: block;
+  text-wrap: balance;
+}
+
+.hero-title-line + .hero-title-line {
+  margin-block-start: 0.14em;
+  color: var(--film);
+  text-align: end;
+}
+
+.hero-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.hero-caret {
+  display: inline-block;
+  inline-size: 0.09em;
+  block-size: 0.78em;
+  margin-inline-start: 0.08em;
+  vertical-align: baseline;
+  background: var(--text);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-char {
+    animation: hero-type 0s linear calc(var(--type-start) + var(--i) * var(--type-step) + var(--line) * var(--line-pause)) both;
+  }
+
+  .hero-caret {
+    animation: hero-caret var(--caret-blink) steps(1, end) calc(var(--type-start) + var(--caret-at) * var(--type-step) + var(--line) * var(--line-pause)) var(--caret-blinks) backwards;
+  }
+}
+
+@keyframes hero-type {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hero-caret {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.hero-reel {
+  overflow: hidden;
+  margin-inline: calc(var(--gutter) * -1);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.hero-reel-col + .hero-reel-col {
+  display: none;
+}
+
+.hero-reel-track {
+  display: flex;
+  inline-size: max-content;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero-reel-item {
+  position: relative;
+  flex: none;
+  inline-size: 8.5rem;
+  aspect-ratio: 4 / 5;
+  margin: 0 0.5rem 0 0;
+  overflow: hidden;
+  background: var(--ink-raised);
+}
+
+.hero-reel-link {
+  display: block;
+  block-size: 100%;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.hero-reel-link:focus-visible {
+  outline-offset: -3px;
+}
+
+.hero-reel-link img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.hero-reel-caption {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  display: grid;
+  max-inline-size: 100%;
+  padding: 0.25rem 0.375rem;
+  font: 400 0.75rem/1.35 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--ink);
+}
+
+.hero-reel-style {
+  display: none;
+  color: var(--film);
+}
+
+.hero-reel:focus-within .hero-reel-track {
+  animation-play-state: paused;
+}
+
+@media (hover: hover) {
+  .hero-reel:hover .hero-reel-track {
+    animation-play-state: paused;
+  }
+
+  .hero-reel-link:hover .hero-reel-caption {
+    background: var(--film);
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-reel-track {
+    animation: hero-reel-x 48s linear infinite;
+  }
+}
+
+@keyframes hero-reel-x {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@keyframes hero-reel-y {
+  to {
+    translate: 0 -50%;
+  }
+}
+
+@media (min-width: 60em) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 3rem;
+    padding-block: 1.5rem 0;
+  }
+
+  .hero-title {
+    font-size: clamp(3rem, 4.8vw, 4.75rem);
+  }
+
+  .hero-reel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    block-size: min(68svh, 40rem);
+    margin-inline: 0;
+    mask-image: linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
+  }
+
+  .hero-reel-col + .hero-reel-col {
+    display: block;
+  }
+
+  .hero-reel-track {
+    flex-direction: column;
+    inline-size: 100%;
+  }
+
+  .hero-reel-item {
+    inline-size: 100%;
+    margin: 0 0 0.5rem;
+  }
+
+  .hero-reel-style {
+    display: block;
+  }
+
+  .hero-reel-link:hover .hero-reel-style {
+    color: var(--ink);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-reel-track {
+      animation: hero-reel-y 60s linear infinite;
+    }
+
+    .hero-reel-col + .hero-reel-col .hero-reel-track {
+      animation-direction: reverse;
+    }
+  }
+}

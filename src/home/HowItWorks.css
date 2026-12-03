@@ -1,0 +1,67 @@
+.how-steps {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-step {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+  align-content: start;
+  padding-block: 1.5rem;
+}
+
+.how-number {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 2px dashed var(--line-strong);
+  font: 800 5.5rem/1 var(--font-display);
+  color: var(--steel);
+}
+
+.how-step--sealed .how-number {
+  border-style: solid;
+  border-color: var(--film);
+  color: var(--text);
+  background: var(--film-tint);
+}
+
+.how-body {
+  display: grid;
+  gap: 0.5rem;
+  padding-block-start: 0.25rem;
+}
+
+.how-title {
+  margin: 0;
+  font: 800 1.75rem/1 var(--font-display);
+  text-transform: uppercase;
+}
+
+.how-text {
+  margin: 0;
+  color: var(--steel);
+  max-inline-size: 40ch;
+}
+
+@media (min-width: 60em) {
+  .how-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4rem;
+  }
+
+  .how-step {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    padding: 0;
+  }
+
+  .how-number {
+    inline-size: 11rem;
+    font-size: 9rem;
+  }
+}
