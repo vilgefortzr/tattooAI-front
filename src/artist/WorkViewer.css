@@ -106,6 +106,10 @@
   grid-area: info;
   display: grid;
   gap: 0.375rem;
+  min-block-size: 0;
+  max-block-size: 35svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding-block: 1rem 0.75rem;
 }
 
@@ -124,6 +128,7 @@
   margin: 0.25rem 0 0;
   max-inline-size: 52ch;
   color: var(--steel);
+  overflow-wrap: anywhere;
 }
 
 .work-viewer-nav {
@@ -159,6 +164,7 @@
   }
 
   .work-viewer-info {
+    max-block-size: none;
     align-content: end;
     padding-block: 0 1.5rem;
   }

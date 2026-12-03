@@ -28,7 +28,7 @@ export default function AuthLayout({ title, form, submitLabel, pendingLabel, foo
         >
           <div className="auth-fields">{children}</div>
           {form.formError && (
-            <p className="auth-alert" role="alert">
+            <p className="form-alert" role="alert">
               <AlertIcon />
               <span>{form.formError}</span>
             </p>

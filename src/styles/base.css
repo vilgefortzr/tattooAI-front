@@ -180,6 +180,13 @@ a {
   }
 }
 
+.button[aria-disabled='true'] {
+  cursor: progress;
+  background: var(--line-strong);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+
 .page {
   inline-size: min(100%, var(--page-max));
   min-block-size: calc(100svh - 4.25rem);

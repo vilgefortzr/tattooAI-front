@@ -177,6 +177,10 @@
   max-inline-size: 16rem;
 }
 
+.site-header.is-wide .menu-user {
+  max-inline-size: 7rem;
+}
+
 .menu-user-name {
   min-inline-size: 0;
   overflow: hidden;

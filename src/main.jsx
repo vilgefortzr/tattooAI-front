@@ -7,6 +7,7 @@ import '@fontsource/fira-sans/400.css'
 import '@fontsource/fira-sans/600.css'
 import '@fontsource/fira-mono/400.css'
 import './styles/base.css'
+import './styles/fields.css'
 import App from './App.jsx'
 import AuthProvider from './auth/AuthProvider.jsx'
 

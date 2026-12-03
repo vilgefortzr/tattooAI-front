@@ -9,7 +9,9 @@ function isOutside(event, element) {
   return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom
 }
 
-export default function WorkViewer({ works, index, styleById, onChange, onClose }) {
+const workLabels = { item: 'Робота', previous: 'Попередня', next: 'Наступна' }
+
+export default function WorkViewer({ works, index, styleById, onChange, onClose, labels = workLabels }) {
   const dialogRef = useRef(null)
   const pressedOutside = useRef(false)
   const work = index === null ? null : works[index]
@@ -62,7 +64,7 @@ export default function WorkViewer({ works, index, styleById, onChange, onClose 
         <div className="work-viewer-frame">
           <div className="work-viewer-bar">
             <p className="code work-viewer-counter">
-              <span className="visually-hidden">Робота </span>
+              <span className="visually-hidden">{labels.item} </span>
               {index + 1} / {total}
             </p>
             <button type="button" className="work-viewer-close" onClick={() => dialogRef.current.close()}>
@@ -71,7 +73,7 @@ export default function WorkViewer({ works, index, styleById, onChange, onClose 
             </button>
           </div>
           <div className="work-viewer-stage">
-            <img key={work.id} src={work.image} alt={work.title} className="work-viewer-image" decoding="async" />
+            <img key={work.id} src={work.image} alt={work.alt ?? work.title} className="work-viewer-image" decoding="async" />
           </div>
           <div className="work-viewer-info">
             <h1 id="work-viewer-title" className="work-viewer-title">{work.title}</h1>
@@ -82,10 +84,10 @@ export default function WorkViewer({ works, index, styleById, onChange, onClose 
             <div className="work-viewer-nav">
               <button type="button" className="work-viewer-step" onClick={() => step(-1)}>
                 <BackIcon />
-                <span>Попередня</span>
+                <span>{labels.previous}</span>
               </button>
               <button type="button" className="work-viewer-step" onClick={() => step(1)}>
-                <span>Наступна</span>
+                <span>{labels.next}</span>
                 <ArrowIcon />
               </button>
             </div>

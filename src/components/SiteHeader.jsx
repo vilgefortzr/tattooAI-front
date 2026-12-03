@@ -78,13 +78,18 @@ export default function SiteHeader() {
             ))}
             {status === 'authenticated' ? (
               <>
-                <li className={accountItemClass(0, 2)}>
+                <li className={accountItemClass(0, 3)}>
                   <span className="menu-user">
                     <span className="visually-hidden">Ви увійшли як </span>
                     <span className="menu-user-name">{displayNameOf(user)}</span>
                   </span>
                 </li>
-                <li className={accountItemClass(1, 2)}>
+                <li className={accountItemClass(1, 3)}>
+                  <NavLink to="/sketches" onClick={() => closeMenu(menuRef.current)}>
+                    Мої ескізи
+                  </NavLink>
+                </li>
+                <li className={accountItemClass(2, 3)}>
                   <button
                     type="button"
                     className="menu-action"

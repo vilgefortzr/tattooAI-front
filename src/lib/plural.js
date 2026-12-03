@@ -18,3 +18,7 @@ export function formatArtists(count) {
 export function formatWorks(count) {
   return `${count} ${pluralize(count, { one: 'робота', few: 'роботи', many: 'робіт' })}`
 }
+
+export function formatSketches(count) {
+  return `${count} ${pluralize(count, { one: 'ескіз', few: 'ескізи', many: 'ескізів' })}`
+}

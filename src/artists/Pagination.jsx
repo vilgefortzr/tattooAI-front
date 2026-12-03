@@ -8,11 +8,11 @@ function pageItems(current, total) {
   return sorted.flatMap((page, index) => (index > 0 && page - sorted[index - 1] > 1 ? ['gap', page] : [page]))
 }
 
-export default function Pagination({ current, total, hrefFor }) {
+export default function Pagination({ current, total, hrefFor, label = 'Сторінки каталогу' }) {
   if (total <= 1) return null
 
   return (
-    <nav className="pagination" aria-label="Сторінки каталогу">
+    <nav className="pagination" aria-label={label}>
       {current > 1 ? (
         <Link to={hrefFor(current - 1)} className="pagination-step" rel="prev">
           <BackIcon />
