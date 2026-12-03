@@ -165,6 +165,19 @@ a {
   color: var(--ink);
 }
 
+.page {
+  inline-size: min(100%, var(--page-max));
+  min-block-size: calc(100svh - 4.25rem);
+  margin-inline: auto;
+  padding: 2rem var(--gutter) var(--space-section);
+}
+
+@media (min-width: 48em) {
+  .page {
+    padding-block-start: 3rem;
+  }
+}
+
 .section {
   inline-size: min(100%, var(--page-max));
   margin-inline: auto;

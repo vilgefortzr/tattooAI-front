@@ -1,0 +1,154 @@
+import { useCallback } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
+import Pouch from '../components/Pouch.jsx'
+import { BackIcon } from '../components/Icons.jsx'
+import { EmptyPanel, ErrorPanel } from '../components/StatusPanel.jsx'
+import WorkGallery from '../artist/WorkGallery.jsx'
+import { useApiResource } from '../hooks/useApiResource.js'
+import { getStyles } from '../api/styles.js'
+import { getArtist } from '../api/artists.js'
+import { formatYears } from '../lib/plural.js'
+import { initialsOf, splitName, styleMap, stylesOf } from '../lib/artists.js'
+import '../components/ArtistPacket.css'
+import './ArtistPage.css'
+
+function ArtistPortrait({ artist }) {
+  return (
+    <Pouch variant={artist.photo ? 'sealed' : 'draft'} seal={false} className="profile-pouch">
+      <div className="profile-photo">
+        {artist.photo ? (
+          <img
+            src={artist.photo}
+            alt={`Фото майстра ${artist.display_name}`}
+            fetchPriority="high"
+            decoding="async"
+            width="600"
+            height="800"
+          />
+        ) : (
+          <div className="artist-photo-empty">
+            <span className="artist-initials" aria-hidden="true">{initialsOf(artist.display_name)}</span>
+            <span className="code">Фото скоро</span>
+          </div>
+        )}
+      </div>
+    </Pouch>
+  )
+}
+
+function ArtistProfile({ artist, styleById }) {
+  const { first, last } = splitName(artist.display_name)
+  const styles = stylesOf(artist, styleById)
+
+  return (
+    <>
+      <title>{`${artist.display_name} - tattooAI`}</title>
+      <header className="profile">
+        <ArtistPortrait artist={artist} />
+        <div className="profile-id">
+          <h1 className="profile-name">
+            <span className="profile-name-part">{first}</span>
+            {last && (
+              <>
+                {' '}
+                <span className="profile-name-part">{last}</span>
+              </>
+            )}
+          </h1>
+          <dl className="profile-facts">
+            <div>
+              <dt className="code">Досвід</dt>
+              <dd className="code">{formatYears(artist.experience_years)}</dd>
+            </div>
+            {styles.length > 0 && (
+              <div>
+                <dt className="code">Стилі</dt>
+                <dd>
+                  <ul className="profile-styles">
+                    {styles.map((style) => (
+                      <li key={style.id}>
+                        <Link to={`/artists?style=${encodeURIComponent(style.slug)}`} className="code profile-style" lang="en">
+                          {style.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </div>
+        {artist.bio && (
+          <div className="profile-about">
+            <p className="profile-bio">{artist.bio}</p>
+          </div>
+        )}
+      </header>
+      <WorkGallery works={artist.works ?? []} styleById={styleById} artistName={first} />
+    </>
+  )
+}
+
+function ProfileSkeleton() {
+  return (
+    <div className="profile profile--loading" aria-hidden="true">
+      <Pouch variant="draft" seal={false} className="profile-pouch">
+        <div className="profile-photo" />
+      </Pouch>
+      <div className="profile-id">
+        <span className="skeleton-bar profile-skeleton-name" />
+        <span className="skeleton-bar skeleton-bar--short" />
+      </div>
+    </div>
+  )
+}
+
+export default function ArtistPage() {
+  const { id } = useParams()
+  const { state } = useLocation()
+  const from = typeof state?.from === 'string' && state.from.startsWith('?') ? state.from : ''
+  const styles = useApiResource(getStyles)
+  const loadArtist = useCallback(({ signal }) => getArtist(id, { signal }), [id])
+  const artist = useApiResource(loadArtist)
+  const notFound = artist.status === 'error' && artist.error?.status === 404
+
+  return (
+    <article className="page artist-page" aria-busy={artist.status === 'loading'}>
+      {!notFound && (
+        <Link to={`/artists${from}`} className="back-link">
+          <BackIcon />
+          <span>{from ? 'До каталогу' : 'Усі майстри'}</span>
+        </Link>
+      )}
+
+      {artist.status === 'loading' && (
+        <>
+          <title>Майстер - tattooAI</title>
+          <p className="visually-hidden" role="status">Завантажуємо сторінку майстра…</p>
+          <ProfileSkeleton />
+        </>
+      )}
+
+      {notFound && (
+        <>
+          <title>Майстра не знайдено - tattooAI</title>
+          <h1 className="profile-missing-title">Майстра не знайдено</h1>
+          <EmptyPanel>
+            <p className="status-panel-text">Можливо, посилання застаріло. Усі майстри студії зібрані в каталозі.</p>
+            <Link to="/artists" className="button button--ghost">До каталогу</Link>
+          </EmptyPanel>
+        </>
+      )}
+
+      {artist.status === 'error' && !notFound && (
+        <>
+          <title>Майстер - tattooAI</title>
+          <h1 className="visually-hidden">Сторінка майстра</h1>
+          <ErrorPanel title="Не вдалося показати майстра" error={artist.error} onRetry={artist.retry} />
+        </>
+      )}
+
+      {artist.status === 'success' && <ArtistProfile artist={artist.data} styleById={styleMap(styles.data)} />}
+    </article>
+  )
+}

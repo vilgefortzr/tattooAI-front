@@ -1,0 +1,92 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-start: 2rem;
+  padding-block-start: 1.25rem;
+  border-block-start: 1px dashed var(--line-strong);
+}
+
+.pagination-pages {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination-page,
+.pagination-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  color: var(--steel);
+  font: 800 1.25rem/1 var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 160ms ease-out, border-color 160ms ease-out;
+}
+
+.pagination-page {
+  border: 1px solid var(--line);
+}
+
+.pagination-page[aria-current='page'] {
+  border-color: var(--film);
+  background: var(--film-tint);
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: var(--indicator);
+}
+
+.pagination-step {
+  padding-inline: 0.5rem;
+}
+
+.pagination-step.is-disabled {
+  color: var(--line-strong);
+}
+
+.pagination-gap {
+  min-inline-size: 1.5rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.pagination-step-label {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pagination a:active {
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .pagination a:hover {
+    color: var(--text);
+    border-color: var(--text);
+  }
+}
+
+@media (min-width: 34em) {
+  .pagination-step-label {
+    position: static;
+    inline-size: auto;
+    block-size: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}

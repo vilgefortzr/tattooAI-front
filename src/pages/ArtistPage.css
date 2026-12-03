@@ -1,0 +1,201 @@
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 44px;
+  margin-block-end: 1rem;
+  color: var(--steel);
+  font: 600 1.125rem/1 var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 160ms ease-out;
+}
+
+.back-link:active {
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .back-link:hover {
+    color: var(--text);
+  }
+}
+
+.profile {
+  display: grid;
+  grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);
+  grid-template-areas:
+    'photo id'
+    'about about';
+  gap: 1.25rem 1rem;
+  align-items: start;
+}
+
+.profile-pouch {
+  grid-area: photo;
+}
+
+.profile-photo {
+  aspect-ratio: 3 / 4;
+  margin: 0 0.375rem 0.375rem;
+  overflow: hidden;
+  background: var(--ink-raised);
+}
+
+.profile-photo img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.profile-photo .artist-initials {
+  font-size: 3rem;
+}
+
+.profile-id {
+  grid-area: id;
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.profile-name {
+  margin: 0;
+  font: 800 clamp(2.25rem, 10vw, 3rem)/1 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+  overflow-wrap: break-word;
+}
+
+.profile-name-part {
+  display: block;
+}
+
+.profile-facts {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.profile-facts > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.profile-facts dt {
+  color: var(--muted);
+}
+
+.profile-facts dd {
+  margin: 0;
+  color: var(--text);
+}
+
+.profile-styles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile-style {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--film);
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color 160ms ease-out;
+}
+
+.profile-style:active {
+  text-decoration-color: var(--film);
+}
+
+@media (hover: hover) {
+  .profile-style:hover {
+    text-decoration-color: var(--film);
+  }
+}
+
+.profile-about {
+  grid-area: about;
+  display: grid;
+  justify-items: start;
+  gap: 1.5rem;
+}
+
+.profile-bio {
+  margin: 0;
+  max-inline-size: 60ch;
+  color: var(--steel);
+  font-size: 1.0625rem;
+}
+
+.profile-missing-title {
+  margin: 0 0 1.5rem;
+  font: 800 clamp(2.75rem, 12vw, 5rem)/1 var(--font-display);
+  text-transform: uppercase;
+}
+
+.profile--loading .profile-photo,
+.profile-skeleton-name {
+  background: var(--ink-raised);
+}
+
+.profile-skeleton-name {
+  block-size: 4.5rem;
+  inline-size: 90%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .profile--loading .profile-photo {
+    animation: packet-pulse 1400ms ease-in-out infinite alternate;
+  }
+}
+
+@media (min-width: 34em) {
+  .profile {
+    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (min-width: 60em) {
+  .profile {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'photo id'
+      'photo about';
+    column-gap: 3.5rem;
+    row-gap: 2rem;
+  }
+
+  .profile-name {
+    font-size: clamp(4rem, 7vw, 6rem);
+  }
+
+  .profile-name-part {
+    display: inline;
+  }
+
+  .profile-facts {
+    grid-template-columns: auto 1fr;
+    column-gap: 3rem;
+  }
+
+  .profile-about {
+    align-content: start;
+  }
+
+  .profile-photo .artist-initials {
+    font-size: 6rem;
+  }
+}

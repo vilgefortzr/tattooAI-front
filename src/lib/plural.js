@@ -10,3 +10,11 @@ export function pluralize(count, forms) {
 export function formatYears(count) {
   return `${count} ${pluralize(count, { one: 'рік', few: 'роки', many: 'років' })}`
 }
+
+export function formatArtists(count) {
+  return `${count} ${pluralize(count, { one: 'майстер', few: 'майстри', many: 'майстрів' })}`
+}
+
+export function formatWorks(count) {
+  return `${count} ${pluralize(count, { one: 'робота', few: 'роботи', many: 'робіт' })}`
+}

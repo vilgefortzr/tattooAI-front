@@ -1,4 +1,4 @@
-import { ArrowRight, Menu, RotateCw, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Menu, RotateCw, X } from 'lucide-react'
 
 const iconProps = {
   size: 24,
@@ -15,6 +15,10 @@ export function MenuIcon(props) {
 
 export function ArrowIcon(props) {
   return <ArrowRight {...iconProps} {...props} />
+}
+
+export function BackIcon(props) {
+  return <ArrowLeft {...iconProps} {...props} />
 }
 
 export function RetryIcon(props) {

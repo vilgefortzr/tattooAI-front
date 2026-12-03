@@ -23,7 +23,7 @@ export function ErrorPanel({ title, error, onRetry }) {
 export function EmptyPanel({ title, children }) {
   return (
     <div className="status-panel status-panel--empty">
-      <p className="status-panel-title">{title}</p>
+      {title && <p className="status-panel-title">{title}</p>}
       {children}
     </div>
   )

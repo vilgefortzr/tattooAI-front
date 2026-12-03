@@ -1,0 +1,125 @@
+.work-gallery {
+  margin-block-start: var(--space-section);
+}
+
+.work-gallery-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-block-end: 1.75rem;
+}
+
+.work-gallery-count {
+  margin: 0;
+  color: var(--steel);
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-tile {
+  display: grid;
+  gap: 0.5rem;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: zoom-in;
+}
+
+.work-tile-well {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--ink-raised);
+}
+
+.work-tile-well img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.work-tile-well::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 0 var(--film);
+  pointer-events: none;
+}
+
+.work-tile-caption {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.work-tile-title {
+  font: 800 1rem/1.05 var(--font-display);
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+
+.work-tile-style {
+  color: var(--film);
+}
+
+.work-tile:focus-visible {
+  outline-offset: 4px;
+}
+
+.work-tile:focus-visible .work-tile-well img {
+  scale: 1.05;
+}
+
+.work-tile:is(:focus-visible, :active) .work-tile-well::after {
+  box-shadow: inset 0 0 0 3px var(--film);
+}
+
+@media (hover: hover) {
+  .work-tile:hover .work-tile-well img {
+    scale: 1.05;
+  }
+
+  .work-tile:hover .work-tile-well::after {
+    box-shadow: inset 0 0 0 3px var(--film);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .work-tile-well img {
+    transition: scale 600ms var(--ease-out);
+  }
+
+  .work-tile-well::after {
+    transition: box-shadow 300ms var(--ease-out);
+  }
+}
+
+@media (min-width: 48em) {
+  .work-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+
+  .work-tile-title {
+    font-size: 1.125rem;
+  }
+}
+
+@media (min-width: 80em) {
+  .work-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
