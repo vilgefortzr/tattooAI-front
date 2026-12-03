@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Menu, RotateCw, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, CircleAlert, Eye, EyeOff, Menu, RotateCw, X } from 'lucide-react'
 
 const iconProps = {
   size: 24,
@@ -27,4 +27,16 @@ export function RetryIcon(props) {
 
 export function CloseIcon(props) {
   return <X {...iconProps} {...props} />
+}
+
+export function EyeIcon(props) {
+  return <Eye {...iconProps} size={22} {...props} />
+}
+
+export function EyeOffIcon(props) {
+  return <EyeOff {...iconProps} size={22} {...props} />
+}
+
+export function AlertIcon(props) {
+  return <CircleAlert {...iconProps} size={18} {...props} />
 }

@@ -8,6 +8,7 @@ import '@fontsource/fira-sans/600.css'
 import '@fontsource/fira-mono/400.css'
 import './styles/base.css'
 import App from './App.jsx'
+import AuthProvider from './auth/AuthProvider.jsx'
 
 if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
   import('@oddbird/popover-polyfill')
@@ -16,7 +17,9 @@ if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )

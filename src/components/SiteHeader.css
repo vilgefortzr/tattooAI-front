@@ -121,7 +121,7 @@
   background: rgb(8 9 11 / 0.6);
 }
 
-.site-menu li a {
+.site-menu li :is(a, .menu-action, .menu-user) {
   display: flex;
   align-items: center;
   min-block-size: 52px;
@@ -132,7 +132,7 @@
   text-decoration: none;
 }
 
-.site-menu li.is-account a {
+.site-menu li.is-account :is(a, .menu-action, .menu-user) {
   font: 600 1.25rem/1 var(--font-display);
   letter-spacing: 0.02em;
   color: var(--steel);
@@ -155,9 +155,37 @@
   text-decoration-color: var(--indicator);
 }
 
-.site-menu a:hover,
-.site-menu a:active {
+.site-menu :is(a, .menu-action):hover,
+.site-menu :is(a, .menu-action):active {
   background: var(--ink-hover);
+}
+
+.site-menu .menu-action {
+  inline-size: 100%;
+  margin: 0;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.site-menu li.is-account .menu-user {
+  color: var(--text);
+}
+
+.menu-user {
+  max-inline-size: 16rem;
+}
+
+.menu-user-name {
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.site-menu li.is-pending {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -202,7 +230,7 @@
   translate: none;
 }
 
-.site-header.is-wide .site-menu li a {
+.site-header.is-wide .site-menu li :is(a, .menu-action, .menu-user) {
   min-block-size: 44px;
   padding: 0 0.875rem;
   font-size: 1.25rem;
@@ -215,7 +243,7 @@
   border-inline-start: 2px solid var(--line);
 }
 
-.site-header.is-wide .site-menu li.is-account a {
+.site-header.is-wide .site-menu li.is-account :is(a, .menu-action, .menu-user) {
   font-size: 1.125rem;
 }
 

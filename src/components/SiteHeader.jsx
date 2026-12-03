@@ -4,13 +4,14 @@ import Wordmark from './Wordmark.jsx'
 import { CloseIcon, MenuIcon } from './Icons.jsx'
 import { accountLinks, primaryLinks } from './navigation.js'
 import { useMediaQuery } from '../hooks/useMediaQuery.js'
+import { displayNameOf, useAuth } from '../auth/AuthContext.js'
 import './SiteHeader.css'
 
 const MENU_ID = 'site-menu'
 
-function accountItemClass(index) {
+function accountItemClass(index, count) {
   if (index === 0) return 'is-account is-account-start'
-  if (index === accountLinks.length - 1) return 'is-account is-account-end'
+  if (index === count - 1) return 'is-account is-account-end'
   return 'is-account'
 }
 
@@ -23,6 +24,7 @@ export default function SiteHeader() {
   const menuRef = useRef(null)
   const { pathname } = useLocation()
   const [isOpen, setIsOpen] = useState(false)
+  const { status, user, logout } = useAuth()
 
   useEffect(() => {
     const menu = menuRef.current
@@ -74,13 +76,40 @@ export default function SiteHeader() {
                 )}
               </li>
             ))}
-            {accountLinks.map((link, index) => (
-              <li key={link.to} className={accountItemClass(index)}>
-                <NavLink to={link.to} onClick={() => closeMenu(menuRef.current)}>
-                  {link.label}
-                </NavLink>
-              </li>
-            ))}
+            {status === 'authenticated' ? (
+              <>
+                <li className={accountItemClass(0, 2)}>
+                  <span className="menu-user">
+                    <span className="visually-hidden">Ви увійшли як </span>
+                    <span className="menu-user-name">{displayNameOf(user)}</span>
+                  </span>
+                </li>
+                <li className={accountItemClass(1, 2)}>
+                  <button
+                    type="button"
+                    className="menu-action"
+                    onClick={() => {
+                      closeMenu(menuRef.current)
+                      logout()
+                    }}
+                  >
+                    Вийти
+                  </button>
+                </li>
+              </>
+            ) : (
+              accountLinks.map((link, index) => (
+                <li
+                  key={link.to}
+                  className={`${accountItemClass(index, accountLinks.length)}${status === 'loading' ? ' is-pending' : ''}`}
+                  aria-hidden={status === 'loading' || undefined}
+                >
+                  <NavLink to={link.to} tabIndex={status === 'loading' ? -1 : undefined} onClick={() => closeMenu(menuRef.current)}>
+                    {link.label}
+                  </NavLink>
+                </li>
+              ))
+            )}
           </ul>
         </nav>
       </div>

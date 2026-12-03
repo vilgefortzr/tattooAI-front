@@ -165,6 +165,21 @@ a {
   color: var(--ink);
 }
 
+.button--steel {
+  background: var(--steel);
+  color: var(--ink);
+}
+
+.button--steel:active {
+  background: var(--text);
+}
+
+@media (hover: hover) {
+  .button--steel:hover {
+    background: var(--text);
+  }
+}
+
 .page {
   inline-size: min(100%, var(--page-max));
   min-block-size: calc(100svh - 4.25rem);

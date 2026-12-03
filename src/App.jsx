@@ -4,6 +4,9 @@ import HomePage from './pages/HomePage.jsx'
 import PlaceholderPage from './pages/PlaceholderPage.jsx'
 import ArtistsPage from './pages/ArtistsPage.jsx'
 import ArtistPage from './pages/ArtistPage.jsx'
+import LoginPage from './pages/LoginPage.jsx'
+import RegisterPage from './pages/RegisterPage.jsx'
+import RequireAuth from './auth/RequireAuth.jsx'
 
 export default function App() {
   return (
@@ -12,9 +15,9 @@ export default function App() {
         <Route index element={<HomePage />} />
         <Route path="artists" element={<ArtistsPage />} />
         <Route path="artists/:id" element={<ArtistPage />} />
-        <Route path="generate" element={<PlaceholderPage title="Створити ескіз" />} />
-        <Route path="login" element={<PlaceholderPage title="Вхід" />} />
-        <Route path="register" element={<PlaceholderPage title="Реєстрація" />} />
+        <Route path="generate" element={<RequireAuth><PlaceholderPage title="Створити ескіз" /></RequireAuth>} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
         <Route path="*" element={<PlaceholderPage title="Сторінку не знайдено" lead="Такої адреси немає. Поверніться на головну або перегляньте майстрів." />} />
       </Route>
     </Routes>
