@@ -45,7 +45,7 @@
   text-decoration: underline;
   text-decoration-thickness: 3px;
   text-underline-offset: 0.3em;
-  text-decoration-color: var(--indicator);
+  text-decoration-color: var(--ink);
 }
 
 @media (hover: hover) {
@@ -259,6 +259,10 @@
 
 .site-header.is-wide .site-menu li.is-primary a:hover {
   background: var(--text);
+}
+
+.site-header.is-wide .site-menu li.is-primary a[aria-current='page'] {
+  text-decoration-color: var(--ink);
 }
 
 @media (forced-colors: active) {
