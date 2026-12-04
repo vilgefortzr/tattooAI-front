@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { AlertIcon, CheckIcon, RetryIcon } from '../components/Icons.jsx'
+import { FormAlert } from '../components/FieldError.jsx'
 
 function Elapsed({ startedAt }) {
   const [now, setNow] = useState(startedAt)
@@ -26,7 +27,7 @@ function Generating({ startedAt }) {
   )
 }
 
-export default function SketchStage({ stageRef, sketch, styleName, generating, startedAt, error, onRetry, saveState, onSave, onRegenerate }) {
+export default function SketchStage({ stageRef, sketch, styleName, generating, startedAt, error, onRetry, saveState, saveError, onSave, onRegenerate }) {
   const saved = saveState === 'saved'
   const frameState = generating ? 'busy' : sketch ? (saved ? 'sealed' : 'draft') : 'empty'
 
@@ -35,7 +36,7 @@ export default function SketchStage({ stageRef, sketch, styleName, generating, s
       <h2 id="sketch-stage-title" className="visually-hidden">Результат</h2>
       <div className={`sketch-frame sketch-frame--${frameState}`}>
         {sketch && (
-          <img key={sketch.id} src={sketch.image} alt={`Ескіз: ${sketch.prompt}`} className="sketch-image" decoding="async" />
+          <img key={sketch.id} src={sketch.image} alt={`Ескіз: ${sketch.prompt}`} className="sketch-image" decoding="async" width="1024" height="1024" />
         )}
         {!sketch && !generating && (
           <p className="sketch-empty">
@@ -46,18 +47,14 @@ export default function SketchStage({ stageRef, sketch, styleName, generating, s
         {generating && <Generating startedAt={startedAt} />}
       </div>
 
-      {error && (
-        <div className="form-alert sketch-alert" role="alert">
-          <AlertIcon />
-          <span>{error.text}</span>
-          {error.retry && (
-            <button type="button" className="button button--ghost sketch-alert-retry" onClick={onRetry}>
-              <RetryIcon />
-              <span>Спробувати ще раз</span>
-            </button>
-          )}
-        </div>
-      )}
+      <FormAlert message={error?.text} className="sketch-alert">
+        {error?.retry && (
+          <button type="button" className="button button--ghost sketch-alert-retry" onClick={onRetry}>
+            <RetryIcon />
+            <span>Спробувати ще раз</span>
+          </button>
+        )}
+      </FormAlert>
 
       {sketch && (
         <div className="sketch-result">
@@ -80,12 +77,7 @@ export default function SketchStage({ stageRef, sketch, styleName, generating, s
             </p>
           )}
 
-          {saveState === 'error' && (
-            <p className="form-alert" role="alert">
-              <AlertIcon />
-              <span>Не вдалося зберегти ескіз. Спробуйте ще раз.</span>
-            </p>
-          )}
+          {saveState === 'error' && <FormAlert message={saveError} />}
 
           <div className="sketch-actions">
             {saved && (

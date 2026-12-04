@@ -76,8 +76,8 @@ export function ArtistSkeletons({ count = 4, seal = true }) {
           <Pouch variant="draft" seal={seal} className="artist-pouch artist-pouch--loading">
             <div className="artist-photo" />
             <div className="artist-label">
-              <span className="skeleton-bar" />
-              <span className="skeleton-bar skeleton-bar--short" />
+              <span className="skeleton-line" />
+              <span className="skeleton-line skeleton-line--short" />
             </div>
           </Pouch>
         </li>

@@ -46,9 +46,10 @@ function requestSearch(artistId, sketchId) {
 function ArtistProfile({ artist, styleById, sketchId }) {
   const { first, last } = splitName(artist.display_name)
   const styles = stylesOf(artist, styleById)
-  const { status } = useAuth()
+  const { status, user } = useAuth()
   const search = requestSearch(artist.id, sketchId)
   const signedIn = status === 'authenticated'
+  const ownProfile = signedIn && user?.artist_profile_id === artist.id
 
   return (
     <>
@@ -90,13 +91,17 @@ function ArtistProfile({ artist, styleById, sketchId }) {
         </div>
         <div className="profile-about">
           {artist.bio && <p className="profile-bio">{artist.bio}</p>}
-          <Link
-            to={signedIn ? `/requests/new${search}` : '/login'}
-            state={signedIn ? undefined : { from: { pathname: '/requests/new', search } }}
-            className="button button--steel"
-          >
-            Записатися
-          </Link>
+          {ownProfile ? (
+            <Link to="/artist/requests" className="button button--ghost">Кабінет майстра</Link>
+          ) : (
+            <Link
+              to={signedIn ? `/requests/new${search}` : '/login'}
+              state={signedIn ? undefined : { from: { pathname: '/requests/new', search } }}
+              className="button button--steel"
+            >
+              Записатися
+            </Link>
+          )}
         </div>
       </header>
       <WorkGallery works={artist.works ?? []} styleById={styleById} artistName={first} />
@@ -111,8 +116,8 @@ function ProfileSkeleton() {
         <div className="profile-photo" />
       </Pouch>
       <div className="profile-id">
-        <span className="skeleton-bar profile-skeleton-name" />
-        <span className="skeleton-bar skeleton-bar--short" />
+        <span className="skeleton-line profile-skeleton-name" />
+        <span className="skeleton-line skeleton-line--short" />
       </div>
     </div>
   )
@@ -149,7 +154,7 @@ export default function ArtistPage() {
       {notFound && (
         <>
           <title>Майстра не знайдено - tattooAI</title>
-          <h1 className="profile-missing-title">Майстра не знайдено</h1>
+          <h1 className="page-title profile-missing-title">Майстра не знайдено</h1>
           <EmptyPanel>
             <p className="status-panel-text">Можливо, посилання застаріло. Усі майстри студії зібрані в каталозі.</p>
             <Link to="/artists" className="button button--ghost">До каталогу</Link>

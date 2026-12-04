@@ -18,7 +18,7 @@
 .work-viewer::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background: rgb(0 0 0 / 0.8);
+  background: var(--backdrop);
 }
 
 .work-viewer-frame {

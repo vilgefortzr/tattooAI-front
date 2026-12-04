@@ -115,9 +115,7 @@
 }
 
 .profile-missing-title {
-  margin: 0 0 1.5rem;
-  font: 800 clamp(2.75rem, 12vw, 5rem)/1 var(--font-display);
-  text-transform: uppercase;
+  margin-block-end: 1.5rem;
 }
 
 .profile--loading .profile-photo,
@@ -132,7 +130,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .profile--loading .profile-photo {
-    animation: packet-pulse 1400ms ease-in-out infinite alternate;
+    animation: pulse 1400ms ease-in-out infinite alternate;
   }
 }
 

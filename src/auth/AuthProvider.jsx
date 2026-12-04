@@ -19,8 +19,8 @@ export default function AuthProvider({ children }) {
         return user
       })
       .catch((error) => {
-        if (error.status === 401) tokenStore.clear()
-        setState(anonymous)
+        if (error.status === 401) tokenStore.clear('expired')
+        setState((current) => (current.status === 'anonymous' ? current : anonymous))
         throw error
       })
   }, [])
@@ -32,7 +32,7 @@ export default function AuthProvider({ children }) {
   useEffect(() => {
     return tokenStore.subscribe((source) => {
       if (!tokenStore.refresh() && !tokenStore.access()) {
-        setState(anonymous)
+        setState(source === 'expired' ? { ...anonymous, expired: true } : anonymous)
         return
       }
       if (source === 'external') loadUser().catch(() => null)
@@ -61,7 +61,7 @@ export default function AuthProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ status: state.status, user: state.user, login, register, logout }),
+    () => ({ status: state.status, user: state.user, expired: Boolean(state.expired), login, register, logout }),
     [state, login, register, logout],
   )
 

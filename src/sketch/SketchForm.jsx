@@ -1,6 +1,7 @@
-import { ChevronIcon, AlertIcon } from '../components/Icons.jsx'
+import { ChevronIcon } from '../components/Icons.jsx'
+import { FieldError } from '../components/FieldError.jsx'
 
-export const PROMPT_LIMIT = 1000
+const PROMPT_LIMIT = 1000
 
 export default function SketchForm({ prompt, onPromptChange, styleId, onStyleChange, styles, promptError, promptRef, pending, hasSketch, onSubmit }) {
   const list = styles.data ?? []
@@ -35,12 +36,7 @@ export default function SketchForm({ prompt, onPromptChange, styleId, onStyleCha
           enterKeyHint="enter"
         />
         <div className="field-meta">
-          {promptError && (
-            <p id="sketch-prompt-error" className="field-error">
-              <AlertIcon />
-              <span>{promptError}</span>
-            </p>
-          )}
+          <FieldError id="sketch-prompt-error" message={promptError} />
           <p id="sketch-prompt-count" className="code field-count">
             {prompt.length} / {PROMPT_LIMIT}
           </p>

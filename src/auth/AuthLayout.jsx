@@ -1,10 +1,10 @@
 import { Navigate } from 'react-router'
-import { AlertIcon } from '../components/Icons.jsx'
+import { FormAlert } from '../components/FieldError.jsx'
 import { useAuth } from './AuthContext.js'
 import { useReturnPath } from './returnPath.js'
 import './AuthLayout.css'
 
-export default function AuthLayout({ title, form, submitLabel, pendingLabel, footer, wide = false, children }) {
+export default function AuthLayout({ title, notice, form, submitLabel, pendingLabel, footer, wide = false, children }) {
   const { status } = useAuth()
   const returnPath = useReturnPath()
 
@@ -14,7 +14,7 @@ export default function AuthLayout({ title, form, submitLabel, pendingLabel, foo
     <div className={wide ? 'page auth auth--wide' : 'page auth'}>
       <title>{`${title} - tattooAI`}</title>
       <header className="auth-head">
-        <h1 id="auth-title" className="auth-title">{title}</h1>
+        <h1 id="auth-title" className="page-title">{title}</h1>
       </header>
       <div className="auth-body">
         <form
@@ -26,13 +26,9 @@ export default function AuthLayout({ title, form, submitLabel, pendingLabel, foo
           onBlur={form.handleBlur}
           onInput={form.handleInput}
         >
+          {!form.formError && <FormAlert message={notice} role="status" />}
           <div className="auth-fields">{children}</div>
-          {form.formError && (
-            <p className="form-alert" role="alert">
-              <AlertIcon />
-              <span>{form.formError}</span>
-            </p>
-          )}
+          <FormAlert message={form.formError} />
           <button type="submit" className="button button--steel auth-submit" aria-disabled={form.pending || undefined}>
             {form.pending ? pendingLabel : submitLabel}
           </button>

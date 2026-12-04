@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { fieldErrorsOf, formErrorOf } from '../lib/authErrors.js'
+import { fieldErrorsOf } from '../lib/apiErrors.js'
 
 function validityMessage(field) {
   const { validity } = field
@@ -15,7 +15,7 @@ function namedFields(form) {
   return [...form.elements].filter((element) => element.name && element.willValidate)
 }
 
-export function useAuthForm({ check, submit, fallbackError }) {
+export function useAuthForm({ check, submit, errorOf }) {
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState(null)
   const [pending, setPending] = useState(false)
@@ -73,7 +73,7 @@ export function useAuthForm({ check, submit, fallbackError }) {
       const rest = Object.entries(known).filter(([name]) => !form.elements.namedItem(name))
       setErrors(onForm)
       if (rest.length > 0) setFormError(rest[0][1])
-      else if (Object.keys(onForm).length === 0) setFormError(formErrorOf(error, fallbackError))
+      else if (Object.keys(onForm).length === 0) setFormError(errorOf(error))
       const target = fields.find((field) => onForm[field.name])
       target?.focus()
     } finally {

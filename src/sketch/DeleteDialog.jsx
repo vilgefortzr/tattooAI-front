@@ -1,7 +1,6 @@
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
 
-export default function DeleteDialog({ sketch, pending, failed, onConfirm, onClose }) {
-  const failedText = typeof failed === 'string' ? failed : 'Не вдалося видалити ескіз. Спробуйте ще раз.'
+export default function DeleteDialog({ sketch, pending, error, onConfirm, onClose }) {
   return (
     <ConfirmDialog
       open={Boolean(sketch)}
@@ -9,9 +8,8 @@ export default function DeleteDialog({ sketch, pending, failed, onConfirm, onClo
       text={sketch ? `«${sketch.prompt}» зникне з «Моїх ескізів» назавжди.` : ''}
       confirmLabel="Видалити"
       pendingLabel="Видаляємо…"
-      failedText={failedText}
+      error={error}
       pending={pending}
-      failed={Boolean(failed)}
       onConfirm={onConfirm}
       onClose={onClose}
     />

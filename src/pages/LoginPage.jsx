@@ -3,18 +3,20 @@ import AuthLayout from '../auth/AuthLayout.jsx'
 import AuthField from '../auth/AuthField.jsx'
 import { useAuth } from '../auth/AuthContext.js'
 import { useAuthForm } from '../auth/useAuthForm.js'
+import { loginErrorOf } from '../lib/apiErrors.js'
 
 export default function LoginPage() {
   const { login } = useAuth()
   const { state } = useLocation()
   const form = useAuthForm({
     submit: ({ username, password }) => login({ username: username.trim(), password }),
-    fallbackError: 'Не вдалося увійти. Спробуйте ще раз.',
+    errorOf: loginErrorOf,
   })
 
   return (
     <AuthLayout
       title="Вхід"
+      notice={state?.expired ? 'Сесія завершилась. Увійдіть знову, щоб продовжити.' : null}
       form={form}
       submitLabel="Увійти"
       pendingLabel="Входимо…"

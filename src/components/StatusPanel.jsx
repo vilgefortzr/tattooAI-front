@@ -1,13 +1,16 @@
 import { RetryIcon } from './Icons.jsx'
+import { isUnavailable } from '../lib/apiErrors.js'
 import './StatusPanel.css'
 
-const UNAVAILABLE_STATUSES = [502, 503, 504]
+function detailOf(error) {
+  if (isUnavailable(error)) return 'Схоже, сервер зараз недоступний. Перевірте зʼєднання і спробуйте ще раз.'
+  if (error?.status === 403) return 'У вас немає доступу до цих даних. Якщо ви змінили акаунт, оновіть сторінку.'
+  if (error?.status === 429) return 'Забагато запитів поспіль. Зачекайте хвилину і спробуйте ще раз.'
+  return 'Сервер відповів помилкою. Спробуйте ще раз за хвилину.'
+}
 
 export function ErrorPanel({ title, error, onRetry }) {
-  const unavailable = error?.code === 'network_error' || UNAVAILABLE_STATUSES.includes(error?.status)
-  const detail = unavailable
-    ? 'Схоже, сервер зараз недоступний. Перевірте зʼєднання і спробуйте ще раз.'
-    : 'Сервер відповів помилкою. Спробуйте ще раз за хвилину.'
+  const detail = detailOf(error)
   return (
     <div className="status-panel status-panel--error" role="alert">
       <p className="status-panel-title">{title}</p>

@@ -16,14 +16,22 @@ export function translateFieldError(field, message) {
   return rule ? rule[1](field) : message
 }
 
+export const OFFLINE_TEXT = 'Немає звʼязку із сервером. Перевірте зʼєднання і спробуйте ще раз.'
+
+export function isUnavailable(error) {
+  return error?.code === 'network_error' || [502, 503, 504].includes(error?.status)
+}
+
 export function formErrorOf(error, fallback) {
-  if (error?.code === 'network_error' || [502, 503, 504].includes(error?.status)) {
-    return 'Немає звʼязку із сервером. Перевірте зʼєднання і спробуйте ще раз.'
-  }
-  if (error?.code === 'no_active_account' || error?.status === 401) {
-    return 'Невірне імʼя користувача або пароль.'
-  }
+  if (isUnavailable(error)) return OFFLINE_TEXT
+  if (error?.status === 429) return 'Забагато спроб поспіль. Зачекайте хвилину і спробуйте ще раз.'
+  if (error?.status === 403) return 'У вас немає доступу до цієї дії.'
   return fallback
+}
+
+export function loginErrorOf(error) {
+  if (error?.code === 'no_active_account' || error?.status === 401) return 'Невірне імʼя користувача або пароль.'
+  return formErrorOf(error, 'Не вдалося увійти. Спробуйте ще раз.')
 }
 
 export function fieldErrorsOf(details) {

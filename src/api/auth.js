@@ -6,14 +6,17 @@ let refreshing = null
 function refreshAccess() {
   if (refreshing) return refreshing
   const refresh = tokenStore.refresh()
-  if (!refresh) return Promise.reject(new ApiError({ status: 401, code: 'not_authenticated', message: 'Not authenticated' }))
+  if (!refresh) {
+    tokenStore.clear('expired')
+    return Promise.reject(new ApiError({ status: 401, code: 'not_authenticated', message: 'Not authenticated' }))
+  }
   refreshing = apiRequest('/api/auth/token/refresh/', { method: 'POST', body: { refresh } })
     .then((tokens) => {
       tokenStore.set({ access: tokens.access, refresh: tokens.refresh ?? refresh })
       return tokens.access
     })
     .catch((error) => {
-      if (error.status === 400 || error.status === 401) tokenStore.clear()
+      if (error.status === 400 || error.status === 401) tokenStore.clear('expired')
       throw error
     })
     .finally(() => {

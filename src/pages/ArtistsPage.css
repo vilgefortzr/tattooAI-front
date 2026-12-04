@@ -5,24 +5,10 @@
 }
 
 .catalog-title {
-  margin: 0;
-  font: 800 clamp(3rem, 14vw, 6rem)/0.9 var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: -0.005em;
   scroll-margin-block-start: 1rem;
 }
 
-.catalog-results[aria-busy='true'] > :not(.catalog-count) {
-  opacity: 0.55;
-  pointer-events: none;
-  transition: opacity 200ms var(--ease-out) 150ms;
-}
 
-.catalog-count {
-  margin: 0 0 1rem;
-  min-block-size: 1.4em;
-  color: var(--steel);
-}
 
 @media (min-width: 48em) {
   .catalog-head {

@@ -12,15 +12,10 @@ import { deleteSketch, getSketches } from '../api/sketches.js'
 import { styleMap } from '../lib/artists.js'
 import { deleteErrorOf } from '../lib/sketchErrors.js'
 import { formatSketches } from '../lib/plural.js'
+import { isMissingPage, pageCountOf, readPage, shownData } from '../lib/pagination.js'
 import './SketchesPage.css'
 
-const PAGE_SIZE = 12
 const viewerLabels = { item: 'Ескіз', previous: 'Попередній', next: 'Наступний' }
-
-function readPage(value) {
-  const page = Number(value)
-  return Number.isInteger(page) && page > 1 ? page : 1
-}
 
 function pageHref(page) {
   return page > 1 ? `/sketches?page=${page}` : '/sketches'
@@ -32,8 +27,8 @@ function SketchSkeletons() {
       {Array.from({ length: 6 }, (_, index) => (
         <li key={index} className="sketch-tile sketch-tile--loading">
           <span className="sketch-tile-well" />
-          <span className="sketch-skeleton" />
-          <span className="sketch-skeleton sketch-skeleton--short" />
+          <span className="skeleton-line" />
+          <span className="skeleton-line skeleton-line--short" />
         </li>
       ))}
     </ul>
@@ -50,12 +45,12 @@ export default function SketchesPage() {
   const [target, setTarget] = useState(null)
   const [openIndex, setOpenIndex] = useState(null)
   const [deleting, setDeleting] = useState(false)
-  const [deleteFailed, setDeleteFailed] = useState(false)
+  const [deleteError, setDeleteError] = useState(null)
 
-  const view = sketches.status === 'success' ? sketches.data : sketches.status === 'loading' ? sketches.latest : null
+  const view = shownData(sketches)
   const list = view?.results ?? []
-  const totalPages = Math.max(1, Math.ceil((view?.count ?? 0) / PAGE_SIZE))
-  const missingPage = sketches.status === 'error' && sketches.error?.status === 404 && page > 1
+  const totalPages = pageCountOf(view?.count)
+  const missingPage = isMissingPage(sketches, page)
   const styleById = styleMap(styles.data)
   const viewerItems = list.map((sketch) => ({
     id: sketch.id,
@@ -67,33 +62,33 @@ export default function SketchesPage() {
   }))
 
   const openDelete = (sketch) => {
-    setDeleteFailed(false)
+    setDeleteError(null)
     setTarget(sketch)
   }
 
   const confirmDelete = async () => {
     if (!target || deleting) return
     setDeleting(true)
-    setDeleteFailed(false)
+    setDeleteError(null)
     try {
       await deleteSketch(target.id)
       setTarget(null)
       if (list.length === 1 && page > 1) navigate(pageHref(page - 1), { replace: true })
       else sketches.retry()
     } catch (error) {
-      setDeleteFailed(deleteErrorOf(error))
+      setDeleteError(deleteErrorOf(error))
     } finally {
       setDeleting(false)
     }
   }
 
   return (
-    <div className="page sketches">
+    <div className="page page-stack">
       <title>Мої ескізи - tattooAI</title>
-      <h1 className="sketches-title">Мої ескізи</h1>
+      <h1 className="page-title">Мої ескізи</h1>
 
-      <section className="sketches-results" aria-labelledby="sketches-count" aria-busy={sketches.status === 'loading'}>
-        <p id="sketches-count" className="code sketches-count" role="status">
+      <section className="results" aria-labelledby="sketches-count" aria-busy={sketches.status === 'loading'}>
+        <p id="sketches-count" className="code results-count" role="status">
           {!view && sketches.status === 'loading' && 'Завантажуємо ескізи…'}
           {view && view.count > 0 && (
             <>
@@ -152,7 +147,7 @@ export default function SketchesPage() {
       <DeleteDialog
         sketch={target}
         pending={deleting}
-        failed={deleteFailed}
+        error={deleteError}
         onConfirm={confirmDelete}
         onClose={() => setTarget(null)}
       />

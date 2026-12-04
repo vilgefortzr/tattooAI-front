@@ -1,14 +1,10 @@
-import { apiRequest, resolveMediaUrl } from './client.js'
-
-function normalizeWork(work) {
-  return { ...work, image: resolveMediaUrl(work.image) }
-}
+import { apiRequest, resolveMediaUrl, withMediaImage } from './client.js'
 
 function normalizeArtist(artist) {
   return {
     ...artist,
     photo: resolveMediaUrl(artist.photo),
-    ...(Array.isArray(artist.works) && { works: artist.works.map(normalizeWork) }),
+    ...(Array.isArray(artist.works) && { works: artist.works.map(withMediaImage) }),
   }
 }
 

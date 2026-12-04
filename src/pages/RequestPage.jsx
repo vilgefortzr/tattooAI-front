@@ -3,87 +3,46 @@ import { Link, useParams } from 'react-router'
 import { BackIcon } from '../components/Icons.jsx'
 import { EmptyPanel, ErrorPanel } from '../components/StatusPanel.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
-import { ArtistThumb, Attachments } from '../requests/RequestParts.jsx'
+import { AppointmentSlot, ArtistThumb, Attachments, CommentSection, DetailSkeleton, RequestIdea, StatusSection } from '../requests/RequestParts.jsx'
 import { useApiResource } from '../hooks/useApiResource.js'
 import { cancelRequest, getRequest } from '../api/requests.js'
-import { formatDate } from '../lib/dates.js'
-import { SIZE_LABELS, STATUS_LABELS, formatAppointment } from '../lib/requests.js'
+import { formErrorOf } from '../lib/apiErrors.js'
 import '../requests/requests.css'
 
 const STATUS_NOTES = {
   new: 'Майстер ще не відповів. Поки заявка нова, її можна скасувати.',
-  accepted: 'Майстер прийняв заявку.',
-  declined: 'Майстер відхилив заявку.',
+  accepted: 'Майстер прийняв заявку і призначив сеанс.',
+  declined: 'Майстер відхилив заявку. Можна надіслати ідею іншому майстру.',
   cancelled: 'Ви скасували цю заявку.',
   completed: 'Роботу завершено.',
 }
 
-function Appointment({ request }) {
-  const slot = request.appointment ? formatAppointment(request.appointment) : null
-  if (slot) {
-    return (
-      <div className="request-slot request-slot--set">
-        <p className="code request-slot-label">Сеанс</p>
-        <p className="request-slot-day">{slot.day}</p>
-        {slot.time && <p className="request-slot-time">{slot.time}</p>}
-      </div>
-    )
-  }
-  if (request.status !== 'new' && request.status !== 'accepted') return null
-  return (
-    <div className="request-slot">
-      <p className="code request-slot-label">Сеанс</p>
-      <p className="request-slot-empty">Час ще не призначено. Майстер запропонує його після розгляду заявки.</p>
-    </div>
-  )
+const PENDING_SLOT = 'Час ще не призначено. Майстер запропонує його після розгляду заявки.'
+
+function cancelErrorOf(error) {
+  if (error?.status === 400) return 'Майстер уже відповів на заявку, тому скасувати її не можна. Закрийте вікно, щоб побачити новий статус.'
+  if (error?.status === 404) return 'Цієї заявки вже немає.'
+  return formErrorOf(error, 'Не вдалося скасувати заявку. Спробуйте ще раз.')
 }
 
 function RequestDetails({ request, onCancel }) {
-  const date = formatDate(request.created_at)
-  const facts = [
-    request.placement && ['Місце', request.placement],
-    request.size && ['Розмір', SIZE_LABELS[request.size] ?? request.size],
-    date && ['Надіслано', <time key="date" dateTime={request.created_at}>{date}</time>],
-  ].filter(Boolean)
-
   return (
     <article className="request-detail">
-      <h1 className="request-title">Заявка</h1>
+      <h1 className="page-title">Заявка</h1>
 
-      <section className={`request-state request-state--${request.status}`} aria-labelledby="request-state-value">
-        <p className="code request-state-label">Статус</p>
-        <p id="request-state-value" className="request-state-value">{STATUS_LABELS[request.status] ?? request.status}</p>
-        <p className="request-note">{STATUS_NOTES[request.status]}</p>
+      <StatusSection status={request.status} note={STATUS_NOTES[request.status]}>
         {request.status === 'new' && (
           <button type="button" className="button button--ghost request-cancel" onClick={onCancel} aria-haspopup="dialog">
             Скасувати заявку
           </button>
         )}
-      </section>
+      </StatusSection>
 
-      {request.artist_comment && (
-        <section className="request-comment" aria-labelledby="request-comment-title">
-          <h2 id="request-comment-title" className="code request-comment-label">Коментар майстра</h2>
-          <p className="request-comment-text">{request.artist_comment}</p>
-        </section>
-      )}
+      <CommentSection title="Коментар майстра" text={request.artist_comment} />
 
       <div className="request-body">
         <div className="request-primary">
-          <section className="request-idea" aria-labelledby="request-idea-title">
-            <h2 id="request-idea-title" className="request-section-title">Ідея</h2>
-            <p className="request-description">{request.description}</p>
-            {facts.length > 0 && (
-              <dl className="request-facts">
-                {facts.map(([term, value]) => (
-                  <div key={term}>
-                    <dt className="code">{term}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </section>
+          <RequestIdea request={request} />
           <Attachments
             title="Ескізи"
             items={request.sketches}
@@ -93,14 +52,19 @@ function RequestDetails({ request, onCancel }) {
         </div>
 
         <aside className="request-aside">
-          <Link to={`/artists/${request.artist.id}`} className="request-artist">
-            <ArtistThumb artist={request.artist} />
-            <span className="request-artist-body">
-              <span className="code request-artist-label">Майстер</span>
-              <span className="request-artist-name">{request.artist.display_name}</span>
-            </span>
-          </Link>
-          <Appointment request={request} />
+          {request.artist && (
+            <Link to={`/artists/${request.artist.id}`} className="request-artist">
+              <ArtistThumb artist={request.artist} />
+              <span className="request-artist-body">
+                <span className="code request-artist-label">Майстер</span>
+                <span className="request-artist-name">{request.artist.display_name}</span>
+              </span>
+            </Link>
+          )}
+          <AppointmentSlot
+            appointment={request.appointment}
+            pendingText={request.status === 'new' ? PENDING_SLOT : null}
+          />
           <Attachments
             title="Референси"
             items={request.references}
@@ -113,22 +77,6 @@ function RequestDetails({ request, onCancel }) {
   )
 }
 
-function DetailSkeleton() {
-  return (
-    <div className="request-detail request-detail--loading" aria-hidden="true">
-      <span className="skeleton-line request-skeleton-title" />
-      <span className="skeleton-line skeleton-line--short" />
-      <span className="request-row request-row--loading">
-        <span className="request-thumb" />
-        <span className="request-row-body">
-          <span className="skeleton-line" />
-          <span className="skeleton-line skeleton-line--short" />
-        </span>
-      </span>
-    </div>
-  )
-}
-
 export default function RequestPage() {
   const { id } = useParams()
   const load = useCallback(({ signal }) => getRequest(id, { signal }), [id])
@@ -136,28 +84,38 @@ export default function RequestPage() {
   const [updated, setUpdated] = useState(null)
   const [confirming, setConfirming] = useState(false)
   const [cancelling, setCancelling] = useState(false)
-  const [cancelFailed, setCancelFailed] = useState(false)
+  const [cancelError, setCancelError] = useState(null)
 
   const request = updated?.id === resource.data?.id && updated ? updated : resource.data
   const notFound = resource.status === 'error' && resource.error?.status === 404
+  const artistName = request?.artist?.display_name ?? ''
 
   const confirmCancel = async () => {
     if (!request || cancelling) return
     setCancelling(true)
-    setCancelFailed(false)
+    setCancelError(null)
     try {
       setUpdated(await cancelRequest(request.id))
       setConfirming(false)
-    } catch {
-      setCancelFailed(true)
+    } catch (error) {
+      setCancelError(cancelErrorOf(error))
     } finally {
       setCancelling(false)
     }
   }
 
+  const closeDialog = () => {
+    setConfirming(false)
+    if (cancelError) {
+      setCancelError(null)
+      setUpdated(null)
+      resource.retry()
+    }
+  }
+
   return (
-    <div className="page request-page">
-      <title>{request ? `Заявка до ${request.artist.display_name} - tattooAI` : 'Заявка - tattooAI'}</title>
+    <div className="page page-stack">
+      <title>{request ? `Заявка до ${artistName} - tattooAI` : 'Заявка - tattooAI'}</title>
       <Link to="/requests" className="back-link">
         <BackIcon />
         <span>Мої заявки</span>
@@ -178,7 +136,7 @@ export default function RequestPage() {
           <RequestDetails
             request={request}
             onCancel={() => {
-              setCancelFailed(false)
+              setCancelError(null)
               setConfirming(true)
             }}
           />
@@ -188,15 +146,14 @@ export default function RequestPage() {
       <ConfirmDialog
         open={confirming}
         title="Скасувати заявку?"
-        text={request ? `Заявку до майстра ${request.artist.display_name} буде скасовано. Відновити її не вийде, лише надіслати нову.` : ''}
+        text={`Заявку до майстра ${artistName} буде скасовано. Відновити її не вийде, лише надіслати нову.`}
         cancelLabel="Залишити"
         confirmLabel="Скасувати"
         pendingLabel="Скасовуємо…"
-        failedText="Не вдалося скасувати заявку. Спробуйте ще раз."
+        error={cancelError}
         pending={cancelling}
-        failed={cancelFailed}
         onConfirm={confirmCancel}
-        onClose={() => setConfirming(false)}
+        onClose={closeDialog}
       />
     </div>
   )

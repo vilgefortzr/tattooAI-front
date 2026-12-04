@@ -69,7 +69,7 @@ function HeroReelTile({ work, styleName, duplicate, failed, onFail }) {
     <li className="hero-reel-item" aria-hidden={duplicate || undefined}>
       <Link to={`/artists/${work.artistId}`} className="hero-reel-link" tabIndex={duplicate ? -1 : undefined}>
         {!failed && (
-          <img src={work.image} alt={work.title} decoding="async" onError={onFail} />
+          <img src={work.image} alt={work.title} decoding="async" width="800" height="1000" onError={onFail} />
         )}
         <span className="hero-reel-caption">
           <span className="hero-reel-artist">{work.artistName}</span>

@@ -1,0 +1,19 @@
+.not-found {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1.5rem;
+}
+
+.not-found-lead {
+  margin: 0;
+  max-inline-size: 48ch;
+  color: var(--steel);
+  font-size: 1.0625rem;
+}
+
+.not-found-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

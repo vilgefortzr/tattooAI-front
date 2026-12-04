@@ -1,16 +1,12 @@
-import { resolveMediaUrl } from './client.js'
+import { resolveMediaUrl, withMediaImage } from './client.js'
 import { authRequest } from './auth.js'
-
-function normalizeImage(item) {
-  return { ...item, image: resolveMediaUrl(item.image) }
-}
 
 export function normalizeRequest(request) {
   return {
     ...request,
     artist: request.artist ? { ...request.artist, photo: resolveMediaUrl(request.artist.photo) } : request.artist,
-    sketches: (request.sketches ?? []).map(normalizeImage),
-    references: (request.references ?? []).map(normalizeImage),
+    sketches: (request.sketches ?? []).map(withMediaImage),
+    references: (request.references ?? []).map(withMediaImage),
   }
 }
 

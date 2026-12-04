@@ -8,7 +8,7 @@ function StyleSkeletons() {
     <ul className="style-list" aria-hidden="true">
       {Array.from({ length: 4 }, (_, index) => (
         <li key={index} className="style-row style-row--loading">
-          <span className="skeleton-bar" />
+          <span className="skeleton-line" />
         </li>
       ))}
     </ul>

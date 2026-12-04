@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { AlertIcon, EyeIcon, EyeOffIcon } from '../components/Icons.jsx'
+import { EyeIcon, EyeOffIcon } from '../components/Icons.jsx'
+import { FieldError } from '../components/FieldError.jsx'
 
 export default function AuthField({ name, label, error, hint, optional = false, type = 'text', ...input }) {
   const [revealed, setRevealed] = useState(false)
@@ -39,12 +40,7 @@ export default function AuthField({ name, label, error, hint, optional = false, 
           </button>
         )}
       </div>
-      {error && (
-        <p id={errorId} className="field-error">
-          <AlertIcon />
-          <span>{error}</span>
-        </p>
-      )}
+      <FieldError id={errorId} message={error} />
       {hint && <p id={hintId} className="field-hint">{hint}</p>}
     </div>
   )

@@ -1,14 +1,10 @@
-import { resolveMediaUrl } from './client.js'
+import { withMediaImage } from './client.js'
 import { authRequest } from './auth.js'
-
-function normalizeSketch(sketch) {
-  return { ...sketch, image: resolveMediaUrl(sketch.image) }
-}
 
 export async function createSketch({ prompt, style }, { signal } = {}) {
   const body = style ? { prompt, style } : { prompt }
   const sketch = await authRequest('/api/sketches/', { method: 'POST', body, signal })
-  return normalizeSketch(sketch)
+  return withMediaImage(sketch)
 }
 
 export async function saveSketch(id) {
@@ -16,13 +12,13 @@ export async function saveSketch(id) {
     method: 'PATCH',
     body: { is_saved: true },
   })
-  return normalizeSketch(sketch)
+  return withMediaImage(sketch)
 }
 
 export async function getSketches({ page, signal } = {}) {
   const query = page > 1 ? `?page=${page}` : ''
   const data = await authRequest(`/api/sketches/${query}`, { signal })
-  return { ...data, results: data.results.map(normalizeSketch) }
+  return { ...data, results: data.results.map(withMediaImage) }
 }
 
 export function deleteSketch(id) {

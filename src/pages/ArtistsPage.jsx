@@ -9,14 +9,8 @@ import { useApiResource } from '../hooks/useApiResource.js'
 import { getStyles } from '../api/styles.js'
 import { getArtists } from '../api/artists.js'
 import { formatArtists } from '../lib/plural.js'
+import { isMissingPage, pageCountOf, readPage, shownData } from '../lib/pagination.js'
 import './ArtistsPage.css'
-
-const PAGE_SIZE = 12
-
-function readPage(value) {
-  const page = Number(value)
-  return Number.isInteger(page) && page > 1 ? page : 1
-}
 
 function catalogHref(style, page, sketchId) {
   const params = new URLSearchParams()
@@ -65,11 +59,11 @@ export default function ArtistsPage() {
 
   const styleById = styleMap(styles.data)
   const activeStyle = styles.data?.find((item) => item.slug === style)
-  const view = artists.status === 'success' ? artists.data : artists.status === 'loading' ? artists.latest : null
+  const view = shownData(artists)
   const viewStyle = view ? styles.data?.find((item) => item.slug === view.style) : null
   const list = view?.results ?? []
-  const totalPages = Math.max(1, Math.ceil((view?.count ?? 0) / PAGE_SIZE))
-  const missingPage = artists.status === 'error' && artists.error?.status === 404 && page > 1
+  const totalPages = pageCountOf(view?.count)
+  const missingPage = isMissingPage(artists, page)
   const unknownStyle = Boolean(view?.style) && styles.status === 'success' && !viewStyle
   const retryAll = () => {
     artists.retry()
@@ -90,12 +84,12 @@ export default function ArtistsPage() {
     <div className="page catalog">
       <title>{pageTitle}</title>
       <header className="catalog-head">
-        <h1 className="catalog-title" ref={headingRef}>Майстри</h1>
+        <h1 className="page-title catalog-title" ref={headingRef}>Майстри</h1>
         <StyleFilter styles={styles} active={style} showRetry={artists.status !== 'error'} sketchId={sketchId} />
       </header>
 
-      <section className="catalog-results" aria-labelledby="catalog-count" aria-busy={artists.status === 'loading'}>
-        <p id="catalog-count" className="code catalog-count" role="status">
+      <section className="results" aria-labelledby="catalog-count" aria-busy={artists.status === 'loading'}>
+        <p id="catalog-count" className="code results-count" role="status">
           {!view && artists.status === 'loading' && 'Завантажуємо майстрів…'}
           {view && unknownStyle && 'Стиль не знайдено'}
           {view && !unknownStyle && (

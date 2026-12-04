@@ -60,7 +60,7 @@
   border: 1px solid var(--line-strong);
   background: transparent;
   color: var(--steel);
-  font: 600 1.125rem/1 var(--font-display);
+  font: var(--type-link);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   text-decoration: none;
@@ -103,7 +103,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .style-filter-link--loading {
-    animation: packet-pulse 1400ms ease-in-out infinite alternate;
+    animation: pulse 1400ms ease-in-out infinite alternate;
   }
 }
 

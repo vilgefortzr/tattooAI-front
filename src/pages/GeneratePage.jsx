@@ -5,6 +5,7 @@ import { useApiResource } from '../hooks/useApiResource.js'
 import { getStyles } from '../api/styles.js'
 import { createSketch, saveSketch } from '../api/sketches.js'
 import { generateErrorOf } from '../lib/sketchErrors.js'
+import { formErrorOf } from '../lib/apiErrors.js'
 import { styleMap } from '../lib/artists.js'
 import './GeneratePage.css'
 
@@ -17,6 +18,7 @@ export default function GeneratePage() {
   const [startedAt, setStartedAt] = useState(0)
   const [sketch, setSketch] = useState(null)
   const [saveState, setSaveState] = useState('idle')
+  const [saveError, setSaveError] = useState(null)
   const [error, setError] = useState(null)
   const controllerRef = useRef(null)
   const promptRef = useRef(null)
@@ -70,11 +72,13 @@ export default function GeneratePage() {
   const handleSave = async () => {
     if (!sketch || generating || saveState === 'saving') return
     setSaveState('saving')
+    setSaveError(null)
     try {
       setSketch(await saveSketch(sketch.id))
       setSaveState('saved')
-    } catch {
+    } catch (failure) {
       setSaveState('error')
+      setSaveError(formErrorOf(failure, 'Не вдалося зберегти ескіз. Спробуйте ще раз.'))
     }
   }
 
@@ -88,7 +92,7 @@ export default function GeneratePage() {
   return (
     <div className="page generate">
       <title>Створити ескіз - tattooAI</title>
-      <h1 id="generate-title" className="generate-title">Створити ескіз</h1>
+      <h1 id="generate-title" className="page-title">Створити ескіз</h1>
       <div className="generate-grid">
         <SketchForm
           prompt={prompt}
@@ -111,6 +115,7 @@ export default function GeneratePage() {
           error={error}
           onRetry={() => error && run(error.request)}
           saveState={saveState}
+          saveError={saveError}
           onSave={handleSave}
           onRegenerate={() => sketch && run({ prompt: sketch.prompt, style: sketch.style })}
         />

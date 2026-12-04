@@ -1,7 +1,7 @@
 import { Route, Routes } from 'react-router'
 import Layout from './components/Layout.jsx'
 import HomePage from './pages/HomePage.jsx'
-import PlaceholderPage from './pages/PlaceholderPage.jsx'
+import NotFoundPage from './pages/NotFoundPage.jsx'
 import ArtistsPage from './pages/ArtistsPage.jsx'
 import ArtistPage from './pages/ArtistPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
@@ -32,7 +32,7 @@ export default function App() {
         <Route path="artist/requests/:id" element={<RequireArtist><ArtistRequestPage /></RequireArtist>} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
-        <Route path="*" element={<PlaceholderPage title="Сторінку не знайдено" lead="Такої адреси немає. Поверніться на головну або перегляньте майстрів." />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   )

@@ -3,6 +3,7 @@ import AuthLayout from '../auth/AuthLayout.jsx'
 import AuthField from '../auth/AuthField.jsx'
 import { useAuth } from '../auth/AuthContext.js'
 import { useAuthForm } from '../auth/useAuthForm.js'
+import { formErrorOf } from '../lib/apiErrors.js'
 
 function check(name, elements) {
   if (name === 'password' && /^\d+$/.test(elements.password.value)) {
@@ -32,7 +33,7 @@ export default function RegisterPage() {
   const form = useAuthForm({
     check,
     submit: (values) => register(cleanFields(values)),
-    fallbackError: 'Не вдалося створити акаунт. Спробуйте ще раз.',
+    errorOf: (error) => formErrorOf(error, 'Не вдалося створити акаунт. Спробуйте ще раз.'),
   })
 
   return (

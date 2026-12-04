@@ -1,4 +1,4 @@
-import { translateFieldError } from './authErrors.js'
+import { translateFieldError } from './apiErrors.js'
 
 export const STATUS_FILTERS = [
   { value: null, label: 'Усі' },
@@ -40,7 +40,7 @@ export function todayValue(now = new Date()) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`
 }
 
-export function localDateTime(date, time) {
+function localDateTime(date, time) {
   if (!date || !time) return null
   const value = new Date(`${date}T${time}`)
   return Number.isNaN(value.getTime()) ? null : value
@@ -62,7 +62,7 @@ const SLOT_RULES = [
   [/time ?zone|aware|naive|format|valid/i, () => 'Час не розпізнано. Перевірте дату і години.'],
 ]
 
-export function slotErrorOf(field, message) {
+function slotErrorOf(field, message) {
   const text = String(message ?? '')
   const rule = SLOT_RULES.find(([pattern]) => pattern.test(text))
   return rule ? rule[1](field) : translateFieldError(field, text)

@@ -10,6 +10,9 @@
   --film: #e4e2da;
   --film-tint: rgb(228 226 218 / 0.05);
   --indicator: #f2f1ec;
+  --veil: var(--veil);
+  --backdrop: rgb(0 0 0 / 0.75);
+  --shadow-popover: 0 1.5rem 3rem rgb(0 0 0 / 0.55);
   --font-display: 'Fira Sans Extra Condensed', 'Arial Narrow', sans-serif;
   --font-body: 'Fira Sans', system-ui, sans-serif;
   --font-mono: 'Fira Mono', ui-monospace, monospace;
@@ -17,6 +20,9 @@
   --page-max: 82rem;
   --space-section: 4.5rem;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --type-page: 800 clamp(3rem, 14vw, 6rem)/0.95 var(--font-display);
+  --type-title: 800 1.75rem/1 var(--font-display);
+  --type-link: 600 1.125rem/1 var(--font-display);
   --perforation: repeating-linear-gradient(90deg, var(--film) 0 2px, transparent 2px 8px);
   --tape: repeating-linear-gradient(-45deg, var(--text) 0 14px, var(--ink) 14px 28px);
   color-scheme: dark;
@@ -200,6 +206,55 @@ a {
   }
 }
 
+.page-title {
+  margin: 0;
+  font: var(--type-page);
+  text-transform: uppercase;
+  letter-spacing: -0.005em;
+}
+
+.page-stack {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+}
+
+.results-count {
+  margin: 0 0 1rem;
+  min-block-size: 1.4em;
+  color: var(--steel);
+}
+
+.results[aria-busy='true'] > :not(.results-count) {
+  opacity: 0.55;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out) 150ms;
+}
+
+.skeleton-line {
+  display: block;
+  block-size: 0.875rem;
+  inline-size: 85%;
+  background: var(--ink-hover);
+}
+
+.skeleton-line--short {
+  inline-size: 45%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton-line,
+  .skeleton {
+    animation: pulse 1400ms ease-in-out infinite alternate;
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.55;
+  }
+}
+
 .section {
   inline-size: min(100%, var(--page-max));
   margin-inline: auto;
@@ -227,7 +282,7 @@ a {
   min-block-size: 44px;
   margin-block-end: 1rem;
   color: var(--steel);
-  font: 600 1.125rem/1 var(--font-display);
+  font: var(--type-link);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   text-decoration: none;

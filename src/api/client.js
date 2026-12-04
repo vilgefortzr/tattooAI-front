@@ -1,6 +1,6 @@
 const fallbackApiUrl = import.meta.env.DEV ? '' : 'http://127.0.0.1:8000'
 
-export const API_URL = (import.meta.env.VITE_API_URL || fallbackApiUrl).replace(/\/+$/, '')
+const API_URL = (import.meta.env.VITE_API_URL || fallbackApiUrl).replace(/\/+$/, '')
 
 export function resolveMediaUrl(url) {
   if (!url) return url
@@ -11,6 +11,10 @@ export function resolveMediaUrl(url) {
   } catch {
     return url
   }
+}
+
+export function withMediaImage(item) {
+  return { ...item, image: resolveMediaUrl(item.image) }
 }
 
 export class ApiError extends Error {

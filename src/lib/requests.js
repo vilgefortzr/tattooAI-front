@@ -1,4 +1,5 @@
-import { translateFieldError } from './authErrors.js'
+import { translateFieldError } from './apiErrors.js'
+import { pluralize } from './plural.js'
 
 export const STATUS_LABELS = {
   new: 'Нова',
@@ -18,7 +19,12 @@ export const SIZE_LABELS = Object.fromEntries(SIZE_OPTIONS.map((option) => [opti
 
 export const REFERENCE_LIMIT = 5
 
+export function formatRequests(count) {
+  return `${count} ${pluralize(count, { one: 'заявка', few: 'заявки', many: 'заявок' })}`
+}
+
 const REQUEST_RULES = [
+  [/yourself/i, (field) => (field === 'artist' ? 'Не можна надіслати заявку самому собі. Оберіть іншого майстра.' : null)],
   [/not a valid choice|invalid pk|does not exist/i, (field) => {
     if (field === 'artist') return 'Цього майстра не знайдено. Оберіть іншого.'
     if (field === 'sketches') return 'Можна додати лише власні збережені ескізи.'
@@ -31,7 +37,7 @@ const REQUEST_RULES = [
   [/own|saved/i, (field) => (field === 'sketches' ? 'Можна додати лише власні збережені ескізи.' : null)],
 ]
 
-export function requestFieldError(field, message) {
+function requestFieldError(field, message) {
   const text = String(message)
   for (const [pattern, translate] of REQUEST_RULES) {
     if (pattern.test(text)) {

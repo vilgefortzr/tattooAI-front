@@ -1,17 +1,4 @@
-.requests,
-.new-request,
-.request-page {
-  display: grid;
-  align-content: start;
-  gap: 1.5rem;
-}
 
-.requests-title {
-  margin: 0;
-  font: 800 clamp(3rem, 14vw, 6rem)/0.95 var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: -0.005em;
-}
 
 .requests-head {
   display: flex;
@@ -21,17 +8,7 @@
   gap: 1rem 1.5rem;
 }
 
-.requests-count {
-  margin: 0 0 1rem;
-  min-block-size: 1.4em;
-  color: var(--steel);
-}
 
-.requests-results[aria-busy='true'] > :not(.requests-count) {
-  opacity: 0.55;
-  pointer-events: none;
-  transition: opacity 200ms var(--ease-out) 150ms;
-}
 
 .request-list {
   display: grid;
@@ -94,7 +71,7 @@
 }
 
 .request-thumb-initials {
-  font: 800 1.75rem/1 var(--font-display);
+  font: var(--type-title);
   color: var(--steel);
 }
 
@@ -155,16 +132,7 @@
   color: var(--muted);
 }
 
-.skeleton-line {
-  display: block;
-  block-size: 0.875rem;
-  inline-size: 85%;
-  background: var(--ink-hover);
-}
 
-.skeleton-line--short {
-  inline-size: 45%;
-}
 
 .request-row--loading .request-thumb {
   background: var(--ink-raised);
@@ -184,12 +152,6 @@
   inline-size: 60%;
 }
 
-.request-title {
-  margin: 0;
-  font: 800 clamp(3rem, 14vw, 6rem)/0.95 var(--font-display);
-  text-transform: uppercase;
-  letter-spacing: -0.005em;
-}
 
 .request-state {
   display: grid;
@@ -292,7 +254,7 @@ a.request-artist:active {
 }
 
 .request-artist-name {
-  font: 800 1.75rem/1 var(--font-display);
+  font: var(--type-title);
   text-transform: uppercase;
   overflow-wrap: anywhere;
 }
@@ -364,7 +326,7 @@ a.request-artist:active {
 
 .request-section-title {
   margin: 0;
-  font: 800 1.75rem/1 var(--font-display);
+  font: var(--type-title);
   text-transform: uppercase;
 }
 
@@ -523,7 +485,7 @@ a.request-artist:active {
   padding: 0.5rem;
   border: 2px solid var(--line-strong);
   color: var(--steel);
-  font: 600 1.125rem/1 var(--font-display);
+  font: var(--type-link);
   letter-spacing: 0.02em;
   text-align: center;
   text-transform: uppercase;
@@ -571,7 +533,7 @@ a.request-artist:active {
   inline-size: 28px;
   block-size: 28px;
   border: 2px solid var(--line-strong);
-  background: rgb(18 18 18 / 0.85);
+  background: var(--veil);
   color: var(--film);
 }
 
@@ -603,7 +565,7 @@ a.request-artist:active {
   block-size: 44px;
   padding: 0;
   border: 2px solid var(--line-strong);
-  background: rgb(18 18 18 / 0.85);
+  background: var(--veil);
   color: var(--text);
   cursor: pointer;
   transition: background-color 160ms ease-out, border-color 160ms ease-out, color 160ms ease-out;
@@ -658,7 +620,7 @@ a.request-artist:active {
   border: 0;
   background: transparent;
   color: var(--text);
-  font: 600 1.125rem/1 var(--font-display);
+  font: var(--type-link);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   cursor: pointer;
@@ -682,7 +644,7 @@ a.request-artist:active {
   align-items: center;
   min-block-size: 44px;
   color: var(--text);
-  font: 600 1.125rem/1 var(--font-display);
+  font: var(--type-link);
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
@@ -741,17 +703,11 @@ a.request-artist:active {
   }
 
   .request-row--loading .request-thumb,
-  .skeleton-line,
   .pick-tile--loading {
-    animation: request-pulse 1400ms ease-in-out infinite alternate;
+    animation: pulse 1400ms ease-in-out infinite alternate;
   }
 }
 
-@keyframes request-pulse {
-  from {
-    opacity: 0.55;
-  }
-}
 
 @media (min-width: 48em) {
   .request-state {

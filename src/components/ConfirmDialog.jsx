@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'react'
-import { AlertIcon } from './Icons.jsx'
+import { FormAlert } from './FieldError.jsx'
 import './ConfirmDialog.css'
 
 export default function ConfirmDialog({
@@ -9,9 +9,8 @@ export default function ConfirmDialog({
   confirmLabel,
   pendingLabel,
   cancelLabel = 'Скасувати',
-  failedText,
+  error,
   pending,
-  failed,
   onConfirm,
   onClose,
   children,
@@ -49,12 +48,7 @@ export default function ConfirmDialog({
           <h2 id={titleId} className="confirm-dialog-title">{title}</h2>
           <p id={textId} className="confirm-dialog-text">{text}</p>
           {children}
-          {failed && (
-            <p className="form-alert" role="alert">
-              <AlertIcon />
-              <span>{failedText}</span>
-            </p>
-          )}
+          <FormAlert message={error} />
           <div className="confirm-dialog-actions">
             <button type="button" className="button button--ghost" autoFocus={!children} onClick={() => !pending && dialogRef.current.close()}>
               {cancelLabel}

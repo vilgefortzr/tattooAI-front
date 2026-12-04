@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { AlertIcon, BackIcon, RetryIcon } from '../components/Icons.jsx'
+import { BackIcon, RetryIcon } from '../components/Icons.jsx'
 import { EmptyPanel, ErrorPanel } from '../components/StatusPanel.jsx'
+import { FieldError, FormAlert } from '../components/FieldError.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
-import { Attachments } from '../requests/RequestParts.jsx'
+import { AppointmentSlot, Attachments, CommentSection, DetailSkeleton, RequestIdea, StatusSection } from '../requests/RequestParts.jsx'
 import { useApiResource } from '../hooks/useApiResource.js'
 import { getArtistRequest, updateArtistRequest } from '../api/artistRequests.js'
-import { formatDate } from '../lib/dates.js'
-import { formErrorOf } from '../lib/authErrors.js'
-import { SIZE_LABELS, STATUS_LABELS, formatAppointment } from '../lib/requests.js'
+import { formErrorOf } from '../lib/apiErrors.js'
 import { clientNameOf, detailErrorsOf, listHref, todayValue, toOffsetIso, validateSlot } from '../lib/artistRequests.js'
 import '../requests/requests.css'
 import '../requests/artistRequests.css'
@@ -23,22 +22,14 @@ const STATUS_NOTES = {
 
 const SLOT_FIELDS = ['date', 'starts_at', 'ends_at', 'artist_comment']
 
-function failureText(error) {
-  const offline = formErrorOf(error, null)
-  if (offline && error?.status !== 401) return offline
-  if (error?.status === 400 || error?.status === 409) return 'Статус заявки вже змінився. Оновіть сторінку, щоб побачити актуальний.'
-  if (error?.status === 403 || error?.status === 404) return 'Ця заявка вам більше недоступна.'
-  return 'Не вдалося зберегти відповідь. Спробуйте ще раз.'
+function isStale(error) {
+  return error?.status === 409 || (error?.status === 400 && Boolean(error.details?.status))
 }
 
-function FieldError({ id, text }) {
-  if (!text) return null
-  return (
-    <p id={id} className="field-error">
-      <AlertIcon />
-      <span>{text}</span>
-    </p>
-  )
+function failureText(error) {
+  if (isStale(error)) return 'Статус заявки вже змінився. Оновіть заявку, щоб побачити актуальний.'
+  if (error?.status === 404) return 'Ця заявка вам більше недоступна.'
+  return formErrorOf(error, 'Не вдалося зберегти відповідь. Спробуйте ще раз.')
 }
 
 function SlotField({ name, label, error, ...input }) {
@@ -61,7 +52,7 @@ function SlotField({ name, label, error, ...input }) {
           {...input}
         />
       </div>
-      <FieldError id={errorId} text={error} />
+      <FieldError id={errorId} message={error} />
     </div>
   )
 }
@@ -84,7 +75,7 @@ function CommentField({ id, value, onChange, error, hint }) {
         aria-invalid={error ? 'true' : 'false'}
         aria-describedby={[error && errorId, hintId].filter(Boolean).join(' ')}
       />
-      <FieldError id={errorId} text={error} />
+      <FieldError id={errorId} message={error} />
       <p id={hintId} className="field-hint">{hint}</p>
     </div>
   )
@@ -138,7 +129,7 @@ function AcceptForm({ request, onSaved, onStale }) {
         focusFirst(known)
       } else {
         setAlert(failureText(error))
-        if (error?.status === 400 || error?.status === 409) onStale()
+        if (isStale(error)) onStale()
       }
     } finally {
       setPending(false)
@@ -184,12 +175,7 @@ function AcceptForm({ request, onSaved, onStale }) {
         error={errors.artist_comment}
         hint="Наприклад, як підготуватися до сеансу. Клієнт побачить це у своїй заявці."
       />
-      {alert && (
-        <p className="form-alert" role="alert">
-          <AlertIcon />
-          <span>{alert}</span>
-        </p>
-      )}
+      <FormAlert message={alert} />
       <button type="submit" className="button button--steel" aria-disabled={pending || undefined}>
         {pending ? 'Зберігаємо…' : 'Прийняти заявку'}
       </button>
@@ -228,67 +214,24 @@ function ClientCard({ client }) {
   )
 }
 
-function Slot({ appointment }) {
-  const slot = appointment ? formatAppointment(appointment) : null
-  if (!slot) return null
-  return (
-    <div className="request-slot request-slot--set">
-      <p className="code request-slot-label">Сеанс</p>
-      <p className="request-slot-day">{slot.day}</p>
-      {slot.time && <p className="request-slot-time">{slot.time}</p>}
-    </div>
-  )
-}
-
 function RequestDetails({ request, stateRef, onSaved, onStale, onDecline, onComplete }) {
-  const date = formatDate(request.created_at)
-  const name = clientNameOf(request.client)
-  const facts = [
-    request.placement && ['Місце', request.placement],
-    request.size && ['Розмір', SIZE_LABELS[request.size] ?? request.size],
-    date && ['Надіслано', <time key="date" dateTime={request.created_at}>{date}</time>],
-  ].filter(Boolean)
-
   return (
     <article className="request-detail">
-      <h1 className="request-title artist-request-title">{name}</h1>
+      <h1 className="page-title artist-request-title">{clientNameOf(request.client)}</h1>
 
-      <section className={`request-state request-state--${request.status}`} aria-labelledby="request-state-value">
-        <p className="code request-state-label">Статус</p>
-        <p id="request-state-value" ref={stateRef} tabIndex={-1} className="request-state-value">
-          {STATUS_LABELS[request.status] ?? request.status}
-        </p>
-        <p className="request-note">{STATUS_NOTES[request.status]}</p>
+      <StatusSection status={request.status} note={STATUS_NOTES[request.status]} valueRef={stateRef}>
         {request.status === 'accepted' && (
           <button type="button" className="button button--steel request-cancel" onClick={onComplete} aria-haspopup="dialog">
             Завершити роботу
           </button>
         )}
-      </section>
+      </StatusSection>
 
-      {request.artist_comment && (
-        <section className="request-comment" aria-labelledby="request-comment-title">
-          <h2 id="request-comment-title" className="code request-comment-label">Ваш коментар</h2>
-          <p className="request-comment-text">{request.artist_comment}</p>
-        </section>
-      )}
+      <CommentSection title="Ваш коментар" text={request.artist_comment} />
 
       <div className="request-body">
         <div className="request-primary">
-          <section className="request-idea" aria-labelledby="request-idea-title">
-            <h2 id="request-idea-title" className="request-section-title">Ідея</h2>
-            <p className="request-description">{request.description}</p>
-            {facts.length > 0 && (
-              <dl className="request-facts">
-                {facts.map(([term, value]) => (
-                  <div key={term}>
-                    <dt className="code">{term}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </section>
+          <RequestIdea request={request} />
           <Attachments
             title="Ескізи"
             items={request.sketches}
@@ -305,7 +248,7 @@ function RequestDetails({ request, stateRef, onSaved, onStale, onDecline, onComp
 
         <aside className="request-aside">
           <ClientCard client={request.client} />
-          <Slot appointment={request.appointment} />
+          <AppointmentSlot appointment={request.appointment} />
           {request.status === 'new' && (
             <>
               <AcceptForm request={request} onSaved={onSaved} onStale={onStale} />
@@ -320,22 +263,6 @@ function RequestDetails({ request, stateRef, onSaved, onStale, onDecline, onComp
         </aside>
       </div>
     </article>
-  )
-}
-
-function DetailSkeleton() {
-  return (
-    <div className="request-detail request-detail--loading" aria-hidden="true">
-      <span className="skeleton-line request-skeleton-title" />
-      <span className="skeleton-line skeleton-line--short" />
-      <span className="request-row request-row--loading">
-        <span className="request-thumb request-thumb--square" />
-        <span className="request-row-body">
-          <span className="skeleton-line" />
-          <span className="skeleton-line skeleton-line--short" />
-        </span>
-      </span>
-    </div>
   )
 }
 
@@ -383,6 +310,7 @@ export default function ArtistRequestPage() {
       saved(next)
     } catch (error) {
       setFailed(failureText(error))
+      if (isStale(error)) setStale(true)
     } finally {
       setPending(false)
     }
@@ -397,7 +325,7 @@ export default function ArtistRequestPage() {
   const clientName = request ? clientNameOf(request.client) : ''
 
   return (
-    <div className="page request-page">
+    <div className="page page-stack">
       <title>{request ? `Заявка від ${clientName} - tattooAI` : 'Заявка - tattooAI'}</title>
       <Link to={listHref({})} className="back-link">
         <BackIcon />
@@ -412,7 +340,7 @@ export default function ArtistRequestPage() {
       )}
 
       <div aria-busy={resource.status === 'loading'}>
-        {resource.status === 'loading' && <DetailSkeleton />}
+        {resource.status === 'loading' && <DetailSkeleton square />}
         {notFound && (
           <EmptyPanel title="Заявку не знайдено">
             <p className="status-panel-text">Можливо, посилання застаріло. Усі заявки клієнтів є у списку.</p>
@@ -442,9 +370,8 @@ export default function ArtistRequestPage() {
         cancelLabel="Назад"
         confirmLabel="Відхилити"
         pendingLabel="Відхиляємо…"
-        failedText={failed}
+        error={failed}
         pending={pending}
-        failed={Boolean(failed)}
         onConfirm={confirm}
         onClose={() => setDialog(null)}
       >
@@ -463,9 +390,8 @@ export default function ArtistRequestPage() {
         cancelLabel="Назад"
         confirmLabel="Завершити"
         pendingLabel="Зберігаємо…"
-        failedText={failed}
+        error={failed}
         pending={pending}
-        failed={Boolean(failed)}
         onConfirm={confirm}
         onClose={() => setDialog(null)}
       />

@@ -114,11 +114,11 @@
   background: var(--ink-raised);
   color: var(--text);
   border: 2px solid var(--film);
-  box-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.55);
+  box-shadow: var(--shadow-popover);
 }
 
 .site-menu::backdrop {
-  background: rgb(8 9 11 / 0.6);
+  background: var(--backdrop);
 }
 
 .site-menu li :is(a, .menu-action, .menu-user) {

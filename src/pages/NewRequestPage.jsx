@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { AlertIcon, CalendarIcon, CheckIcon, ChevronIcon, CloseIcon, PlusIcon, RetryIcon } from '../components/Icons.jsx'
+import { CalendarIcon, CheckIcon, ChevronIcon, CloseIcon, PlusIcon, RetryIcon } from '../components/Icons.jsx'
+import { FieldError, FormAlert } from '../components/FieldError.jsx'
 import { ArtistThumb } from '../requests/RequestParts.jsx'
+import { useAuth } from '../auth/AuthContext.js'
 import { useApiResource } from '../hooks/useApiResource.js'
 import { getArtists } from '../api/artists.js'
 import { getSketches } from '../api/sketches.js'
 import { createRequest } from '../api/requests.js'
-import { formErrorOf } from '../lib/authErrors.js'
+import { formErrorOf } from '../lib/apiErrors.js'
 import { REFERENCE_LIMIT, SIZE_OPTIONS, requestErrorsOf } from '../lib/requests.js'
 import { formatYears } from '../lib/plural.js'
 import '../requests/requests.css'
@@ -34,18 +36,8 @@ async function loadAll(fetchPage, signal) {
 const loadArtists = ({ signal }) => loadAll(getArtists, signal)
 const loadSketches = ({ signal }) => loadAll(getSketches, signal)
 
-function FieldError({ id, message }) {
-  if (!message) return null
-  return (
-    <p id={id} className="field-error">
-      <AlertIcon />
-      <span>{message}</span>
-    </p>
-  )
-}
-
-function ArtistField({ artists, value, onChange, error }) {
-  const list = artists.data ?? []
+function ArtistField({ artists, ownId, value, onChange, error }) {
+  const list = (artists.data ?? []).filter((artist) => artist.id !== ownId)
   const selected = list.find((artist) => String(artist.id) === value)
   const describedBy = [error && 'request-artist-error', artists.status === 'error' && 'request-artist-hint'].filter(Boolean).join(' ') || undefined
 
@@ -200,7 +192,7 @@ function ReferencePicker({ files, onAdd, onRemove, error }) {
       <ul className="pick-grid">
         {files.map((item, index) => (
           <li key={item.key} className="ref-tile">
-            <img src={item.url} alt={`Референс ${index + 1}: ${item.file.name}`} decoding="async" />
+            <img src={item.url} alt={`Референс ${index + 1}: ${item.file.name}`} decoding="async" width="600" height="600" />
             <button type="button" className="ref-tile-remove" onClick={() => onRemove(item.key)}>
               <CloseIcon width={20} height={20} />
               <span className="visually-hidden">Прибрати {item.file.name}</span>
@@ -236,6 +228,7 @@ function ReferencePicker({ files, onAdd, onRemove, error }) {
 export default function NewRequestPage() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
   const artists = useApiResource(loadArtists)
   const sketches = useApiResource(loadSketches)
   const [artist, setArtist] = useState(() => searchParams.get('artist') ?? '')
@@ -347,14 +340,15 @@ export default function NewRequestPage() {
   const descriptionDescribedBy = ['request-description-hint', errors.description && 'request-description-error'].filter(Boolean).join(' ')
 
   return (
-    <div className="page new-request">
+    <div className="page page-stack">
       <title>Нова заявка - tattooAI</title>
-      <h1 id="new-request-title" className="requests-title">Нова заявка</h1>
+      <h1 id="new-request-title" className="page-title">Нова заявка</h1>
 
       <form className="request-form" noValidate onSubmit={handleSubmit} aria-labelledby="new-request-title">
         <div className="request-form-main">
           <ArtistField
             artists={artists}
+            ownId={user?.artist_profile_id ?? null}
             value={artist}
             onChange={(value) => {
               setArtist(value)
@@ -379,13 +373,13 @@ export default function NewRequestPage() {
                 setDescription(event.target.value)
                 if (event.target.value.trim()) clearError('description')
               }}
-              placeholder="Що зобразити, у якому настрої, що для вас важливо"
+              placeholder="Опишіть ідею та вкажіть зручні дні й час"
               aria-invalid={errors.description ? 'true' : 'false'}
               aria-describedby={descriptionDescribedBy}
             />
             <p id="request-description-hint" className="request-hint">
               <CalendarIcon />
-              <span>Побажання щодо дати й часу сеансу теж пишіть тут.</span>
+              <span>Майстер призначить сеанс з урахуванням зручних вам днів і часу.</span>
             </p>
             <FieldError id="request-description-error" message={errors.description} />
           </div>
@@ -429,12 +423,7 @@ export default function NewRequestPage() {
         </div>
 
         <div className="request-form-submit">
-          {formError && (
-            <p className="form-alert" role="alert">
-              <AlertIcon />
-              <span>{formError}</span>
-            </p>
-          )}
+          <FormAlert message={formError} />
           <button type="submit" className="button button--steel" aria-disabled={pending || undefined}>
             {pending ? 'Надсилаємо…' : 'Надіслати заявку'}
           </button>

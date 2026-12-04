@@ -1,3 +1,5 @@
+import { OFFLINE_TEXT, formErrorOf } from './apiErrors.js'
+
 function waitLabel(message) {
   const seconds = Number(/(\d+)\s*second/i.exec(message ?? '')?.[1])
   if (!Number.isFinite(seconds) || seconds <= 0) return null
@@ -7,7 +9,7 @@ function waitLabel(message) {
 
 export function generateErrorOf(error) {
   if (error?.code === 'network_error') {
-    return { text: 'Немає звʼязку із сервером. Перевірте зʼєднання і спробуйте ще раз.', retry: true }
+    return { text: OFFLINE_TEXT, retry: true }
   }
   if (error?.status === 429) {
     const wait = waitLabel(error.message)
@@ -31,7 +33,7 @@ export function generateErrorOf(error) {
 }
 
 export function deleteErrorOf(error) {
-  const detail = error?.status === 400 ? error.details?.sketch : null
-  const text = Array.isArray(detail) ? detail[0] : detail
-  return typeof text === 'string' && text ? text : true
+  if (error?.status === 400 && error.details?.sketch) return 'Цей ескіз доданий до заявки, тому видалити його не можна.'
+  if (error?.status === 404) return 'Цього ескізу вже немає. Оновіть сторінку.'
+  return formErrorOf(error, 'Не вдалося видалити ескіз. Спробуйте ще раз.')
 }

@@ -38,7 +38,7 @@
 
 .how-title {
   margin: 0;
-  font: 800 1.75rem/1 var(--font-display);
+  font: var(--type-title);
   text-transform: uppercase;
 }
 

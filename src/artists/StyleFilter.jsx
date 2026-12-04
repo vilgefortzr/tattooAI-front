@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
 import { RetryIcon } from '../components/Icons.jsx'
+import { revealActive } from '../lib/revealActive.js'
 import './StyleFilter.css'
 
 function filterHref(slug, sketchId) {
@@ -9,16 +10,6 @@ function filterHref(slug, sketchId) {
   if (sketchId) params.set('sketch', sketchId)
   const query = params.toString()
   return query ? `/artists?${query}` : '/artists'
-}
-
-function revealActive(list) {
-  const chip = list?.querySelector('[aria-current]')
-  if (!chip || list.scrollWidth <= list.clientWidth) return
-  const box = list.getBoundingClientRect()
-  const rect = chip.getBoundingClientRect()
-  const inset = parseFloat(getComputedStyle(list).scrollPaddingInlineStart) || 0
-  if (rect.left >= box.left + inset && rect.right <= box.right - inset) return
-  list.scrollTo({ left: list.scrollLeft + rect.left - box.left - inset, behavior: 'instant' })
 }
 
 export default function StyleFilter({ styles, active, showRetry = true, sketchId }) {

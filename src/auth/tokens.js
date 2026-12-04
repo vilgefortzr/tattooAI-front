@@ -39,12 +39,12 @@ export const tokenStore = {
     })
     notify('local')
   },
-  clear() {
+  clear(reason = 'local') {
     write((storage) => {
       storage.removeItem(ACCESS_KEY)
       storage.removeItem(REFRESH_KEY)
     })
-    notify('local')
+    notify(reason)
   },
   subscribe(listener) {
     listeners.add(listener)
