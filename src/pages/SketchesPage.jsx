@@ -10,6 +10,7 @@ import { useApiResource } from '../hooks/useApiResource.js'
 import { getStyles } from '../api/styles.js'
 import { deleteSketch, getSketches } from '../api/sketches.js'
 import { styleMap } from '../lib/artists.js'
+import { deleteErrorOf } from '../lib/sketchErrors.js'
 import { formatSketches } from '../lib/plural.js'
 import './SketchesPage.css'
 
@@ -79,8 +80,8 @@ export default function SketchesPage() {
       setTarget(null)
       if (list.length === 1 && page > 1) navigate(pageHref(page - 1), { replace: true })
       else sketches.retry()
-    } catch {
-      setDeleteFailed(true)
+    } catch (error) {
+      setDeleteFailed(deleteErrorOf(error))
     } finally {
       setDeleting(false)
     }

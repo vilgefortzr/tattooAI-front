@@ -26,13 +26,13 @@ function PacketImage({ artist }) {
   )
 }
 
-export function ArtistPacket({ artist, styleById, heading: Heading = 'h3', from, seal = true }) {
+export function ArtistPacket({ artist, styleById, heading: Heading = 'h3', from, seal = true, sketchId }) {
   const styleNames = stylesOf(artist, styleById).map((style) => style.name)
   const { first, last } = splitName(artist.display_name)
   const hasImage = Boolean(artist.photo)
   return (
     <li>
-      <Link to={`/artists/${artist.id}`} className="artist-packet" state={from === undefined ? undefined : { from }}>
+      <Link to={`/artists/${artist.id}${sketchId ? `?sketch=${encodeURIComponent(sketchId)}` : ''}`} className="artist-packet" state={from === undefined ? undefined : { from }}>
         <Pouch variant={hasImage ? 'sealed' : 'draft'} seal={seal} className="artist-pouch">
           <div className="artist-photo">
             <PacketImage artist={artist} />

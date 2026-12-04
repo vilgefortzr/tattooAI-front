@@ -18,15 +18,16 @@ function readPage(value) {
   return Number.isInteger(page) && page > 1 ? page : 1
 }
 
-function catalogHref(style, page) {
+function catalogHref(style, page, sketchId) {
   const params = new URLSearchParams()
   if (style) params.set('style', style)
+  if (sketchId) params.set('sketch', sketchId)
   if (page > 1) params.set('page', String(page))
   const query = params.toString()
   return query ? `/artists?${query}` : '/artists'
 }
 
-function CatalogEmpty({ style, styleName, stylesReady }) {
+function CatalogEmpty({ style, styleName, stylesReady, sketchId }) {
   if (!style) {
     return (
       <EmptyPanel title="Майстри ще розкладають свої столи">
@@ -43,7 +44,7 @@ function CatalogEmpty({ style, styleName, stylesReady }) {
   return (
     <EmptyPanel title={title}>
       <p className="status-panel-text">Оберіть інший стиль або подивіться всіх майстрів студії.</p>
-      <Link to="/artists" className="button button--ghost">Усі майстри</Link>
+      <Link to={catalogHref(null, 1, sketchId)} className="button button--ghost">Усі майстри</Link>
     </EmptyPanel>
   )
 }
@@ -53,6 +54,7 @@ export default function ArtistsPage() {
   const { search } = useLocation()
   const style = searchParams.get('style') || null
   const page = readPage(searchParams.get('page'))
+  const sketchId = searchParams.get('sketch')
 
   const styles = useApiResource(getStyles)
   const loadArtists = useCallback(
@@ -89,7 +91,7 @@ export default function ArtistsPage() {
       <title>{pageTitle}</title>
       <header className="catalog-head">
         <h1 className="catalog-title" ref={headingRef}>Майстри</h1>
-        <StyleFilter styles={styles} active={style} showRetry={artists.status !== 'error'} />
+        <StyleFilter styles={styles} active={style} showRetry={artists.status !== 'error'} sketchId={sketchId} />
       </header>
 
       <section className="catalog-results" aria-labelledby="catalog-count" aria-busy={artists.status === 'loading'}>
@@ -115,7 +117,7 @@ export default function ArtistsPage() {
         {missingPage && (
           <EmptyPanel title="Такої сторінки в каталозі немає">
             <p className="status-panel-text">Можливо, майстрів стало менше. Почніть з першої сторінки.</p>
-            <Link to={catalogHref(style, 1)} className="button button--ghost">До першої сторінки</Link>
+            <Link to={catalogHref(style, 1, sketchId)} className="button button--ghost">До першої сторінки</Link>
           </EmptyPanel>
         )}
 
@@ -124,17 +126,17 @@ export default function ArtistsPage() {
         )}
 
         {view && list.length === 0 && (
-          <CatalogEmpty style={view.style} styleName={viewStyle?.name} stylesReady={styles.status === 'success'} />
+          <CatalogEmpty style={view.style} styleName={viewStyle?.name} stylesReady={styles.status === 'success'} sketchId={sketchId} />
         )}
 
         {view && list.length > 0 && (
           <>
             <ul className="artist-grid">
               {list.map((artist) => (
-                <ArtistPacket key={artist.id} artist={artist} styleById={styleById} heading="h2" from={search} seal={false} />
+                <ArtistPacket key={artist.id} artist={artist} styleById={styleById} heading="h2" from={search} seal={false} sketchId={sketchId} />
               ))}
             </ul>
-            <Pagination current={view.page} total={totalPages} hrefFor={(target) => catalogHref(view.style, target)} />
+            <Pagination current={view.page} total={totalPages} hrefFor={(target) => catalogHref(view.style, target, sketchId)} />
           </>
         )}
       </section>

@@ -383,7 +383,7 @@ a.request-artist:active {
   gap: 1rem 2rem;
   margin: 0;
   padding-block-start: 1rem;
-  border-block-start: 1px dashed var(--line);
+  border-block-start: 1px solid var(--line);
 }
 
 .request-facts > div {
@@ -459,13 +459,21 @@ a.request-artist:active {
   gap: 2.5rem;
 }
 
-.request-hint-strip {
+.request-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
-  padding: 0.625rem 0.875rem;
-  border: 2px dashed var(--line-strong);
-  color: var(--film);
+  color: var(--steel);
   font-size: 0.9375rem;
   line-height: 1.45;
+}
+
+.request-hint svg {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  color: var(--film);
 }
 
 .request-form-main,
@@ -749,6 +757,7 @@ a.request-artist:active {
   .request-state {
     grid-template-columns: auto minmax(0, 1fr) auto;
     grid-template-areas: 'label label label' 'value note action';
+    justify-items: start;
     align-items: last baseline;
     column-gap: 2.5rem;
     row-gap: 0.5rem;
@@ -764,8 +773,8 @@ a.request-artist:active {
 
   .request-state .request-note {
     grid-area: note;
-    padding-inline-start: 2.5rem;
-    border-inline-start: 1px dashed var(--line);
+    justify-self: end;
+    text-align: end;
   }
 
   .request-state .request-cancel {

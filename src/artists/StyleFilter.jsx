@@ -3,8 +3,12 @@ import { Link } from 'react-router'
 import { RetryIcon } from '../components/Icons.jsx'
 import './StyleFilter.css'
 
-function filterHref(slug) {
-  return slug ? `/artists?style=${encodeURIComponent(slug)}` : '/artists'
+function filterHref(slug, sketchId) {
+  const params = new URLSearchParams()
+  if (slug) params.set('style', slug)
+  if (sketchId) params.set('sketch', sketchId)
+  const query = params.toString()
+  return query ? `/artists?${query}` : '/artists'
 }
 
 function revealActive(list) {
@@ -17,7 +21,7 @@ function revealActive(list) {
   list.scrollTo({ left: list.scrollLeft + rect.left - box.left - inset, behavior: 'instant' })
 }
 
-export default function StyleFilter({ styles, active, showRetry = true }) {
+export default function StyleFilter({ styles, active, showRetry = true, sketchId }) {
   const list = styles.data ?? []
   const listRef = useRef(null)
 
@@ -29,7 +33,7 @@ export default function StyleFilter({ styles, active, showRetry = true }) {
     <nav className="style-filter" aria-label="Фільтр за стилем" aria-busy={styles.status === 'loading'}>
       <ul className="style-filter-list" ref={listRef}>
         <li>
-          <Link to={filterHref(null)} className="style-filter-link" aria-current={active ? undefined : 'true'}>
+          <Link to={filterHref(null, sketchId)} className="style-filter-link" aria-current={active ? undefined : 'true'}>
             Усі стилі
           </Link>
         </li>
@@ -42,7 +46,7 @@ export default function StyleFilter({ styles, active, showRetry = true }) {
         {list.map((style) => (
           <li key={style.id}>
             <Link
-              to={filterHref(style.slug)}
+              to={filterHref(style.slug, sketchId)}
               className="style-filter-link"
               aria-current={active === style.slug ? 'true' : undefined}
               lang="en"

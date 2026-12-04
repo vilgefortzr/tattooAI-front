@@ -29,3 +29,9 @@ export function generateErrorOf(error) {
   }
   return { text: 'Не вдалося створити ескіз. Спробуйте ще раз.', retry: true }
 }
+
+export function deleteErrorOf(error) {
+  const detail = error?.status === 400 ? error.details?.sketch : null
+  const text = Array.isArray(detail) ? detail[0] : detail
+  return typeof text === 'string' && text ? text : true
+}

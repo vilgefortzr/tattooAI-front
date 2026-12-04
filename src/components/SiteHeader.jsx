@@ -22,7 +22,8 @@ function closeMenu(menu) {
 export default function SiteHeader() {
   const isWide = useMediaQuery('(min-width: 60em)')
   const menuRef = useRef(null)
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   const [isOpen, setIsOpen] = useState(false)
   const { status, user, logout } = useAuth()
   const artist = isArtist(user)
@@ -89,18 +90,18 @@ export default function SiteHeader() {
                 {artist && (
                   <li className={accountItemClass(1, accountCount)}>
                     <NavLink to="/artist/requests" onClick={() => closeMenu(menuRef.current)}>
-                      Заявки клієнтів
+                      Кабінет майстра
                     </NavLink>
                   </li>
                 )}
                 <li className={accountItemClass(accountCount - 3, accountCount)}>
-                  <NavLink to="/sketches" onClick={() => closeMenu(menuRef.current)}>
-                    Мої ескізи
+                  <NavLink to="/requests" onClick={() => closeMenu(menuRef.current)}>
+                    Мої заявки
                   </NavLink>
                 </li>
                 <li className={accountItemClass(accountCount - 2, accountCount)}>
-                  <NavLink to="/requests" onClick={() => closeMenu(menuRef.current)}>
-                    Мої заявки
+                  <NavLink to="/sketches" onClick={() => closeMenu(menuRef.current)}>
+                    Мої ескізи
                   </NavLink>
                 </li>
                 <li className={accountItemClass(accountCount - 1, accountCount)}>
@@ -123,7 +124,11 @@ export default function SiteHeader() {
                   className={`${accountItemClass(index, accountLinks.length)}${status === 'loading' ? ' is-pending' : ''}`}
                   aria-hidden={status === 'loading' || undefined}
                 >
-                  <NavLink to={link.to} tabIndex={status === 'loading' ? -1 : undefined} onClick={() => closeMenu(menuRef.current)}>
+                  <NavLink
+                    to={link.to}
+                    state={{ from: pathname === '/login' || pathname === '/register' ? location.state?.from : location }}
+                    tabIndex={status === 'loading' ? -1 : undefined}
+                    onClick={() => closeMenu(menuRef.current)}>
                     {link.label}
                   </NavLink>
                 </li>

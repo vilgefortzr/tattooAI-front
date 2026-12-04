@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
+import { useAuth } from '../auth/AuthContext.js'
 import Pouch from '../components/Pouch.jsx'
 import { BackIcon } from '../components/Icons.jsx'
 import { EmptyPanel, ErrorPanel } from '../components/StatusPanel.jsx'
@@ -36,9 +37,18 @@ function ArtistPortrait({ artist }) {
   )
 }
 
-function ArtistProfile({ artist, styleById }) {
+function requestSearch(artistId, sketchId) {
+  const params = new URLSearchParams({ artist: String(artistId) })
+  if (sketchId) params.set('sketch', sketchId)
+  return `?${params}`
+}
+
+function ArtistProfile({ artist, styleById, sketchId }) {
   const { first, last } = splitName(artist.display_name)
   const styles = stylesOf(artist, styleById)
+  const { status } = useAuth()
+  const search = requestSearch(artist.id, sketchId)
+  const signedIn = status === 'authenticated'
 
   return (
     <>
@@ -80,8 +90,12 @@ function ArtistProfile({ artist, styleById }) {
         </div>
         <div className="profile-about">
           {artist.bio && <p className="profile-bio">{artist.bio}</p>}
-          <Link to={`/requests/new?artist=${encodeURIComponent(artist.id)}`} className="button button--ghost">
-            Надіслати заявку
+          <Link
+            to={signedIn ? `/requests/new${search}` : '/login'}
+            state={signedIn ? undefined : { from: { pathname: '/requests/new', search } }}
+            className="button button--steel"
+          >
+            Записатися
           </Link>
         </div>
       </header>
@@ -107,7 +121,9 @@ function ProfileSkeleton() {
 export default function ArtistPage() {
   const { id } = useParams()
   const { state } = useLocation()
-  const from = typeof state?.from === 'string' && state.from.startsWith('?') ? state.from : ''
+  const [searchParams] = useSearchParams()
+  const sketchId = searchParams.get('sketch')
+  const from = typeof state?.from === 'string' && state.from.startsWith('?') ? state.from : sketchId ? `?sketch=${encodeURIComponent(sketchId)}` : ''
   const styles = useApiResource(getStyles)
   const loadArtist = useCallback(({ signal }) => getArtist(id, { signal }), [id])
   const artist = useApiResource(loadArtist)
@@ -118,7 +134,7 @@ export default function ArtistPage() {
       {!notFound && (
         <Link to={`/artists${from}`} className="back-link">
           <BackIcon />
-          <span>{from ? 'До каталогу' : 'Усі майстри'}</span>
+          <span>{state?.from ? 'До каталогу' : 'Усі майстри'}</span>
         </Link>
       )}
 
@@ -149,7 +165,7 @@ export default function ArtistPage() {
         </>
       )}
 
-      {artist.status === 'success' && <ArtistProfile artist={artist.data} styleById={styleMap(styles.data)} />}
+      {artist.status === 'success' && <ArtistProfile artist={artist.data} styleById={styleMap(styles.data)} sketchId={sketchId} />}
     </article>
   )
 }

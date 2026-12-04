@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
-import { AlertIcon, CheckIcon, ChevronIcon, CloseIcon, PlusIcon, RetryIcon } from '../components/Icons.jsx'
+import { AlertIcon, CalendarIcon, CheckIcon, ChevronIcon, CloseIcon, PlusIcon, RetryIcon } from '../components/Icons.jsx'
 import { ArtistThumb } from '../requests/RequestParts.jsx'
 import { useApiResource } from '../hooks/useApiResource.js'
 import { getArtists } from '../api/artists.js'
@@ -368,7 +368,6 @@ export default function NewRequestPage() {
               Ідея татуювання
               <span className="field-required"> · обовʼязково</span>
             </label>
-            <p id="request-description-hint" className="request-hint-strip">Побажання щодо дати й часу сеансу теж пишіть тут.</p>
             <textarea
               id="request-description"
               name="description"
@@ -384,6 +383,10 @@ export default function NewRequestPage() {
               aria-invalid={errors.description ? 'true' : 'false'}
               aria-describedby={descriptionDescribedBy}
             />
+            <p id="request-description-hint" className="request-hint">
+              <CalendarIcon />
+              <span>Побажання щодо дати й часу сеансу теж пишіть тут.</span>
+            </p>
             <FieldError id="request-description-error" message={errors.description} />
           </div>
 

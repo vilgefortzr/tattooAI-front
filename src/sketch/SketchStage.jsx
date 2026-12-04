@@ -88,6 +88,11 @@ export default function SketchStage({ stageRef, sketch, styleName, generating, s
           )}
 
           <div className="sketch-actions">
+            {saved && (
+              <Link to={`/artists?sketch=${encodeURIComponent(sketch.id)}`} className="button button--steel">
+                Надіслати майстру
+              </Link>
+            )}
             {!saved && (
               <button
                 type="button"

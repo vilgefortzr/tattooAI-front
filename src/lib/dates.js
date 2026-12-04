@@ -2,5 +2,11 @@ const dateFormat = new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'lo
 
 export function formatDate(value) {
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? null : dateFormat.format(date)
+  if (Number.isNaN(date.getTime())) return null
+  const parts = dateFormat.formatToParts(date)
+  const yearIndex = parts.findIndex((part) => part.type === 'year')
+  return parts
+    .slice(0, yearIndex + 1)
+    .map((part) => part.value)
+    .join('')
 }

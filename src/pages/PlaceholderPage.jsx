@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import './PlaceholderPage.css'
 
-export default function PlaceholderPage({ title, lead = 'Цю сторінку ще готуємо. Скоро тут буде повна версія.' }) {
+export default function PlaceholderPage({ title, lead }) {
   return (
     <section className="placeholder-page" aria-labelledby="placeholder-title">
       <title>{`${title} - tattooAI`}</title>

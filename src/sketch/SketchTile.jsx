@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { TrashIcon } from '../components/Icons.jsx'
 import { formatDate } from '../lib/dates.js'
 
@@ -17,6 +18,9 @@ export default function SketchTile({ sketch, styleName, onOpen, onDelete }) {
           {styleName && date && <span aria-hidden="true"> · </span>}
           {date && <time dateTime={sketch.created_at}>{date}</time>}
         </p>
+        <Link to={`/requests/new?sketch=${encodeURIComponent(sketch.id)}`} className="sketch-tile-use">
+          Використати в заявці
+        </Link>
       </div>
       <button type="button" className="sketch-tile-delete" onClick={onDelete} aria-haspopup="dialog">
         <TrashIcon />
