@@ -3,15 +3,12 @@ import { Link, useParams } from 'react-router'
 import { BackIcon } from '../components/Icons.jsx'
 import { EmptyPanel, ErrorPanel } from '../components/StatusPanel.jsx'
 import ConfirmDialog from '../components/ConfirmDialog.jsx'
-import WorkViewer from '../artist/WorkViewer.jsx'
-import { ArtistThumb } from '../requests/RequestParts.jsx'
+import { ArtistThumb, Attachments } from '../requests/RequestParts.jsx'
 import { useApiResource } from '../hooks/useApiResource.js'
 import { cancelRequest, getRequest } from '../api/requests.js'
 import { formatDate } from '../lib/dates.js'
 import { SIZE_LABELS, STATUS_LABELS, formatAppointment } from '../lib/requests.js'
 import '../requests/requests.css'
-
-const emptyStyles = new Map()
 
 const STATUS_NOTES = {
   new: 'Майстер ще не відповів. Поки заявка нова, її можна скасувати.',
@@ -19,42 +16,6 @@ const STATUS_NOTES = {
   declined: 'Майстер відхилив заявку.',
   cancelled: 'Ви скасували цю заявку.',
   completed: 'Роботу завершено.',
-}
-
-function Attachments({ title, items, labels, altOf }) {
-  const [openIndex, setOpenIndex] = useState(null)
-  if (items.length === 0) return null
-  const viewerItems = items.map((item, index) => ({
-    id: item.id,
-    image: item.image,
-    title: labels.item,
-    description: item.prompt,
-    alt: altOf(item, index),
-  }))
-
-  return (
-    <section className="request-section" aria-label={title}>
-      <h2 className="code request-aside-title">{title}</h2>
-      <ul className="attachment-grid">
-        {items.map((item, index) => (
-          <li key={item.id}>
-            <button type="button" className="attachment-tile" onClick={() => setOpenIndex(index)} aria-haspopup="dialog">
-              <img src={item.image} alt="" loading="lazy" decoding="async" width="600" height="600" />
-              <span className="visually-hidden">Переглянути: {altOf(item, index)}</span>
-            </button>
-          </li>
-        ))}
-      </ul>
-      <WorkViewer
-        works={viewerItems}
-        index={openIndex !== null && openIndex < viewerItems.length ? openIndex : null}
-        styleById={emptyStyles}
-        onChange={setOpenIndex}
-        onClose={() => setOpenIndex(null)}
-        labels={labels}
-      />
-    </section>
-  )
 }
 
 function Appointment({ request }) {

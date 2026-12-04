@@ -4,7 +4,7 @@ import Wordmark from './Wordmark.jsx'
 import { CloseIcon, MenuIcon } from './Icons.jsx'
 import { accountLinks, primaryLinks } from './navigation.js'
 import { useMediaQuery } from '../hooks/useMediaQuery.js'
-import { displayNameOf, useAuth } from '../auth/AuthContext.js'
+import { displayNameOf, isArtist, useAuth } from '../auth/AuthContext.js'
 import './SiteHeader.css'
 
 const MENU_ID = 'site-menu'
@@ -25,6 +25,8 @@ export default function SiteHeader() {
   const { pathname } = useLocation()
   const [isOpen, setIsOpen] = useState(false)
   const { status, user, logout } = useAuth()
+  const artist = isArtist(user)
+  const accountCount = artist ? 5 : 4
 
   useEffect(() => {
     const menu = menuRef.current
@@ -78,23 +80,30 @@ export default function SiteHeader() {
             ))}
             {status === 'authenticated' ? (
               <>
-                <li className={accountItemClass(0, 4)}>
+                <li className={accountItemClass(0, accountCount)}>
                   <span className="menu-user">
                     <span className="visually-hidden">Ви увійшли як </span>
                     <span className="menu-user-name">{displayNameOf(user)}</span>
                   </span>
                 </li>
-                <li className={accountItemClass(1, 4)}>
+                {artist && (
+                  <li className={accountItemClass(1, accountCount)}>
+                    <NavLink to="/artist/requests" onClick={() => closeMenu(menuRef.current)}>
+                      Заявки клієнтів
+                    </NavLink>
+                  </li>
+                )}
+                <li className={accountItemClass(accountCount - 3, accountCount)}>
                   <NavLink to="/sketches" onClick={() => closeMenu(menuRef.current)}>
                     Мої ескізи
                   </NavLink>
                 </li>
-                <li className={accountItemClass(2, 4)}>
+                <li className={accountItemClass(accountCount - 2, accountCount)}>
                   <NavLink to="/requests" onClick={() => closeMenu(menuRef.current)}>
                     Мої заявки
                   </NavLink>
                 </li>
-                <li className={accountItemClass(3, 4)}>
+                <li className={accountItemClass(accountCount - 1, accountCount)}>
                   <button
                     type="button"
                     className="menu-action"

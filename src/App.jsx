@@ -12,6 +12,9 @@ import SketchesPage from './pages/SketchesPage.jsx'
 import RequestsPage from './pages/RequestsPage.jsx'
 import NewRequestPage from './pages/NewRequestPage.jsx'
 import RequestPage from './pages/RequestPage.jsx'
+import RequireArtist from './auth/RequireArtist.jsx'
+import ArtistRequestsPage from './pages/ArtistRequestsPage.jsx'
+import ArtistRequestPage from './pages/ArtistRequestPage.jsx'
 
 export default function App() {
   return (
@@ -25,6 +28,8 @@ export default function App() {
         <Route path="requests" element={<RequireAuth><RequestsPage /></RequireAuth>} />
         <Route path="requests/new" element={<RequireAuth><NewRequestPage /></RequireAuth>} />
         <Route path="requests/:id" element={<RequireAuth><RequestPage /></RequireAuth>} />
+        <Route path="artist/requests" element={<RequireArtist><ArtistRequestsPage /></RequireArtist>} />
+        <Route path="artist/requests/:id" element={<RequireArtist><ArtistRequestPage /></RequireArtist>} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="*" element={<PlaceholderPage title="Сторінку не знайдено" lead="Такої адреси немає. Поверніться на головну або перегляньте майстрів." />} />

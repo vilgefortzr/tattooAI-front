@@ -5,7 +5,7 @@ function normalizeImage(item) {
   return { ...item, image: resolveMediaUrl(item.image) }
 }
 
-function normalizeRequest(request) {
+export function normalizeRequest(request) {
   return {
     ...request,
     artist: request.artist ? { ...request.artist, photo: resolveMediaUrl(request.artist.photo) } : request.artist,

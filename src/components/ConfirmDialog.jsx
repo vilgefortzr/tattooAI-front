@@ -14,6 +14,7 @@ export default function ConfirmDialog({
   failed,
   onConfirm,
   onClose,
+  children,
 }) {
   const dialogRef = useRef(null)
   const id = useId()
@@ -47,6 +48,7 @@ export default function ConfirmDialog({
         }}>
           <h2 id={titleId} className="confirm-dialog-title">{title}</h2>
           <p id={textId} className="confirm-dialog-text">{text}</p>
+          {children}
           {failed && (
             <p className="form-alert" role="alert">
               <AlertIcon />
@@ -54,7 +56,7 @@ export default function ConfirmDialog({
             </p>
           )}
           <div className="confirm-dialog-actions">
-            <button type="button" className="button button--ghost" autoFocus onClick={() => !pending && dialogRef.current.close()}>
+            <button type="button" className="button button--ghost" autoFocus={!children} onClick={() => !pending && dialogRef.current.close()}>
               {cancelLabel}
             </button>
             <button type="submit" className="button button--steel" aria-disabled={pending || undefined}>

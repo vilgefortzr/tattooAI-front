@@ -12,3 +12,7 @@ export function displayNameOf(user) {
   if (!user) return ''
   return user.first_name?.trim() || user.username
 }
+
+export function isArtist(user) {
+  return user?.artist_profile_id != null
+}
