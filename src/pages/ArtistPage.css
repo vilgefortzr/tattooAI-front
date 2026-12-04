@@ -1,27 +1,3 @@
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-block-size: 44px;
-  margin-block-end: 1rem;
-  color: var(--steel);
-  font: 600 1.125rem/1 var(--font-display);
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  text-decoration: none;
-  transition: color 160ms ease-out;
-}
-
-.back-link:active {
-  color: var(--text);
-}
-
-@media (hover: hover) {
-  .back-link:hover {
-    color: var(--text);
-  }
-}
-
 .profile {
   display: grid;
   grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr);

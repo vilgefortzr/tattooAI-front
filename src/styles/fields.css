@@ -15,6 +15,10 @@
   color: var(--muted);
 }
 
+.field-required {
+  color: var(--text);
+}
+
 .field-control {
   position: relative;
   display: flex;

@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleAlert, Eye, EyeOff, Menu, RotateCw, Trash2, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, ChevronDown, CircleAlert, Eye, EyeOff, Menu, Plus, RotateCw, Trash2, X } from 'lucide-react'
 
 const iconProps = {
   size: 24,
@@ -51,4 +51,8 @@ export function TrashIcon(props) {
 
 export function CheckIcon(props) {
   return <Check {...iconProps} size={20} {...props} />
+}
+
+export function PlusIcon(props) {
+  return <Plus {...iconProps} {...props} />
 }

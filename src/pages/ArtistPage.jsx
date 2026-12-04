@@ -78,11 +78,12 @@ function ArtistProfile({ artist, styleById }) {
             )}
           </dl>
         </div>
-        {artist.bio && (
-          <div className="profile-about">
-            <p className="profile-bio">{artist.bio}</p>
-          </div>
-        )}
+        <div className="profile-about">
+          {artist.bio && <p className="profile-bio">{artist.bio}</p>}
+          <Link to={`/requests/new?artist=${encodeURIComponent(artist.id)}`} className="button button--ghost">
+            Надіслати заявку
+          </Link>
+        </div>
       </header>
       <WorkGallery works={artist.works ?? []} styleById={styleById} artistName={first} />
     </>

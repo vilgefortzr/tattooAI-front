@@ -34,6 +34,7 @@ async function readJson(response) {
 }
 
 export async function apiRequest(path, { signal, method = 'GET', body, headers } = {}) {
+  const isForm = typeof FormData !== 'undefined' && body instanceof FormData
   let response
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -41,10 +42,10 @@ export async function apiRequest(path, { signal, method = 'GET', body, headers }
       signal,
       headers: {
         Accept: 'application/json',
-        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+        ...(body === undefined || isForm ? {} : { 'Content-Type': 'application/json' }),
         ...headers,
       },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined || isForm ? body : JSON.stringify(body),
     })
   } catch (error) {
     if (error.name === 'AbortError') throw error
